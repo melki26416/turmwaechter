@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Turmwächter in den Wolken</title>
+<style>
+:root{--ink:#4a3b2f;--panel:#fffaf0;--brown:#7a5b44;--gold:#f5c04a;--pink:#f6a6b2}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(#a9e2ff,#e6f8ff);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif}
+button,select,input{font:inherit}
+button{cursor:pointer;border:3px solid var(--brown);border-radius:16px;background:#fff3c4;color:var(--ink);padding:10px 16px;box-shadow:0 4px 0 var(--brown);font-weight:bold;transition:transform .08s}
+button:hover{filter:brightness(1.05);transform:translateY(-1px)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--brown)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.hidden{display:none!important}
+.screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
+.panel{background:var(--panel);border:4px solid var(--brown);border-radius:28px;box-shadow:0 10px 0 rgba(122,91,68,.22);padding:24px;max-width:760px;width:100%;text-align:center}
+h1{font-size:clamp(25px,5vw,44px);line-height:1.15;margin:8px 0 12px;color:#4f8a4a;text-shadow:2px 2px 0 #fff}
+h2{margin:8px 0 14px;color:#4f8a4a}
+p{line-height:1.5}
+.logo{font-size:60px;display:inline-block;animation:bob 2.4s infinite ease-in-out}
+@keyframes bob{50%{transform:translateY(-8px) rotate(3deg)}}
+.menu-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:420px;margin:22px auto}
+.small{font-size:12px;opacity:.75}
+.choice{display:block;width:100%;margin:9px 0;text-align:left}
+.choice strong{display:block}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center}
+#game{display:none;min-height:100vh;background:linear-gradient(#a9e2ff,#e6f8ff);padding:8px}
+.topbar{display:flex;gap:7px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--panel);border:3px solid var(--brown);border-radius:20px;padding:8px;margin-bottom:8px}
+.stats{display:flex;gap:7px;flex-wrap:wrap}
+.stat{background:#fff0c2;border:2px solid #d9b77a;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:bold}
+.game-layout{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:8px;max-width:1400px;margin:auto}
+.canvas-wrap{position:relative;background:#bfe8ff;border:4px solid var(--brown);border-radius:24px;overflow:hidden;min-height:300px;box-shadow:0 6px 0 rgba(122,91,68,.25)}
+canvas{display:block;width:100%;height:auto;touch-action:manipulation}
+.sidebar{background:var(--panel);border:3px solid var(--brown);border-radius:20px;padding:10px;max-height:calc(100vh - 90px);overflow:auto}
+.sidebar h3{margin:8px 0;color:#4f8a4a}
+.item{display:block;width:100%;text-align:left;margin:7px 0;padding:9px 10px;font-size:12px;border-radius:14px;background:#fff;box-shadow:0 3px 0 var(--brown)}
+.item.selected{background:#d5f5c9}
+.item span{display:block;font-weight:normal;margin-top:3px;opacity:.85}
+#selection{background:#fff3d6;border:2px dashed #c9a86a;padding:8px;border-radius:14px;font-size:12px;min-height:50px;margin:8px 0}
+#cheatPanel{position:fixed;inset:0;background:rgba(74,59,47,.45);display:flex;align-items:center;justify-content:center;padding:15px;z-index:4}
+#cheatPanel.hidden{display:none!important}
+#cheatPanel .panel{max-width:460px}
+#cheatInput{width:100%;padding:10px 12px;border:3px solid var(--brown);border-radius:14px;font-size:16px;margin:10px 0;background:#fff}
+.modal{position:fixed;inset:0;background:rgba(74,59,47,.45);display:flex;align-items:center;justify-content:center;padding:15px;z-index:6}
+.modal.hidden{display:none!important}
+.modal .panel{max-width:520px;width:100%;max-height:90vh;overflow:auto}
+.trophy{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border:2px solid #e8d6b5;border-radius:14px;padding:8px 10px;margin:8px 0}
+.trophy.locked{opacity:.55}
+.trophy .ico{font-size:28px;width:36px;text-align:center}
+.trophy .info{flex:1}
+.trophy small{opacity:.85}
+.trophy button{padding:6px 10px;font-size:12px;box-shadow:0 3px 0 var(--brown);flex-shrink:0}
+.badge{display:inline-block;background:#e0675c;color:#fff;border-radius:999px;min-width:20px;padding:0 6px;font-size:12px;margin-left:4px;line-height:20px}
+#trophyBtn{font-size:20px;padding:6px 12px}
+#trophyBtn.glow{animation:glow 1s infinite alternate}
+@keyframes glow{to{box-shadow:0 0 0 6px #ffd45c,0 4px 0 var(--brown)}}
+.panel{position:relative}
+#submenu{position:relative;padding-top:6px}
+.xbtn{position:absolute;top:8px;right:8px;width:36px;height:36px;padding:0;border-radius:50%;font-size:18px;line-height:30px;font-weight:bold;box-shadow:0 3px 0 var(--brown);z-index:2}
+.slotbtns{display:flex;flex-direction:column;gap:6px}
+#mgCanvas{display:block;width:100%;max-width:360px;margin:10px auto;border:3px solid var(--brown);border-radius:18px;background:#bfe8ff;touch-action:manipulation}
+body[data-dev=phone] .game-layout{grid-template-columns:1fr}
+body[data-dev=phone] .sidebar{max-height:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+body[data-dev=phone] .sidebar h3,body[data-dev=phone] .sidebar #selection,body[data-dev=phone] .sidebar .wide{grid-column:1/-1}
+body[data-dev=phone] .item{font-size:13px;padding:10px}
+body[data-dev=phone] button{padding:12px 14px}
+body[data-dev=tablet] .game-layout{grid-template-columns:minmax(0,1fr) 260px}
+body[data-dev=tablet] button{padding:12px 16px}
+#dsgTip{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:3px solid var(--brown);padding:10px 14px;text-align:center;font-weight:bold;z-index:3}
+#designer{padding-bottom:70px}
+#dsgCode,#designsCode{width:100%;border-radius:12px;padding:8px;font:inherit}
+.canvas-wrap{max-width:calc(100% * var(--fs,1));margin:0 auto}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--panel);border:3px solid var(--brown);border-radius:999px;padding:10px 18px;z-index:5;display:none;font-weight:bold}
+#overlay{position:fixed;inset:0;background:rgba(74,59,47,.45);display:flex;align-items:center;justify-content:center;padding:15px;z-index:4}
+#overlay .panel{max-width:500px}
+input[type=range]{width:100%}
+@media(max-width:760px){.game-layout{grid-template-columns:1fr}.sidebar{max-height:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.sidebar h3,.sidebar #selection,.sidebar .wide{grid-column:1/-1}.topbar{font-size:12px}.stat{font-size:11px;padding:5px 9px}}
+@media(max-width:420px){.menu-buttons{grid-template-columns:1fr}.sidebar{grid-template-columns:1fr 1fr}.item{font-size:11px;padding:7px}}
+</style>
+</head>
+<body>
+<section id="menu" class="screen">
+ <div class="panel">
+  <div class="logo">☁️🏰</div>
+  <div style="margin:8px 0 12px"><label for="languageSelect">🌐 Sprache / Language: </label><select id="languageSelect" onchange="setGameLanguage(this.value)" style="padding:8px;border:2px solid var(--brown);border-radius:10px;background:#fff3c4;color:var(--ink);font:inherit"><option value="de">Deutsch 🇩🇪</option><option value="en">English 🇬🇧</option></select></div>
+  <h1>Turmwächter in den Wolken</h1>
+  <p>Ein kleines Inselreich hoch über den Wolken. Baue ein Dorf, beschütze die Burg und halte die Wolkenwesen auf!</p>
+  <div class="menu-buttons">
+   <button onclick="startGame()">Spielen</button><button onclick="showSub('difficulty')">Schwierigkeit</button>
+   <button onclick="showSub('scores')">Highscores</button><button onclick="showSub('settings')">Einstellungen</button><button onclick="openTrophies()">🏆 Trophäen</button><button onclick="openSlots('load')">💾 Spielstände</button><button onclick="startSandbox()">🧪 Sandbox</button><button onclick="openDesigner()">🎨 Designer</button><button onclick="openDesigns()">🖼️ Designs</button><button onclick="openMgMenu()">🎮 Minispiele</button><button onclick="openLevelEditor()">🛠️ Level-Editor</button><button onclick="openLevels()">🗺️ Levels</button>
+  </div>
+  <div id="submenu" class="hidden"></div>
+  <p class="small">Pixel-Abenteuer</p><div class="row" style="margin-top:14px"><button onclick="openDevMenu()">🛠️ Developer Modus</button><input type="file" id="keyFile" style="display:none" onchange="unlockDev(this)"></div>
+ </div>
+</section>
+<section id="game">
+ <div class="topbar">
+  <button id="trophyBtn" onclick="openTrophies()">🏆<span id="trophyBadge" class="badge" style="display:none"></span></button>
+  <div class="stats">
+   <div class="stat">🪙 <b id="gold">100</b></div><div class="stat">🪵 <b id="wood">20</b></div><div class="stat">🪨 <b id="stone">20</b></div><div class="stat">🥕 <b id="food">15</b></div>
+   <div class="stat">❤️ <b id="lives">20</b></div><div class="stat">🏘️ <b id="pop">0</b> · 😊 <b id="happy">0</b>%</div><div class="stat">🌊 Welle <b id="wave">0</b></div><div class="stat">🌙 <b id="clock">Morgen</b></div>
+  </div>
+  <div class="row"><button id="waveBtn" onclick="startWave()">▶ Nächste Welle</button><button onclick="togglePause()" id="pauseBtn">Ⅱ Pause</button><button onclick="toggleSpeed()" id="speedBtn">1×</button><button id="devGameBtn" class="hidden" onclick="openDev()">🛠️ Dev</button><button onclick="openDesigner()">🎨 Designer</button><button onclick="saveGame()">💾 Speichern</button><button onclick="loadGame()">📂 Laden</button><button onclick="toggleCheats()">🎁 Cheats</button><button onclick="backToMenu()">⌂ Menü</button></div>
+ </div>
+ <div class="game-layout">
+  <div class="canvas-wrap"><canvas id="field" width="900" height="600"></canvas></div>
+  <aside class="sidebar">
+   <h3>🛡️ Verteidigung</h3>
+   <button class="item" onclick="choose('cannon')">💣 Kanone · 45 Gold<span>Bodenschaden, mittlere Reichweite</span></button>
+   <button class="item" onclick="choose('mage')">✨ Magier · 65 Gold<span>Magie trifft auch Flugeinheiten</span></button>
+   <button class="item" onclick="choose('wind')">🍃 Windfalle · 40 Gold<span>Verlangsamt Gegner im Umkreis</span></button>
+   <button class="item" onclick="choose('lantern')">🏮 Laterne · 25 Gold<span>Hält Gegner nachts kurz auf</span></button>
+   <h3>🏡 Dorf-Ausbau</h3>
+   <button class="item" onclick="choose('lumber')">🪓 Holzfäller · 30 Gold, 5 Stein<span>Erzeugt Holz pro Welle</span></button>
+   <button class="item" onclick="choose('quarry')">⛏️ Steinbruch · 35 Gold, 5 Holz<span>Erzeugt Stein pro Welle</span></button>
+   <button class="item" onclick="choose('farm')">🥕 Bauernhof · 30 Gold, 5 Holz<span>Erzeugt Nahrung pro Welle</span></button>
+   <button class="item" onclick="choose('well')">⛲ Brunnen · 40 Gold, 8 Stein<span>Glück bringt etwas Extra-Gold</span></button>
+   <button class="item" onclick="choose('smith')">⚒️ Schmiede · 55 Gold, 10 Stein<span>Turm-Upgrades werden günstiger</span></button>
+   <button class="item" onclick="choose('house')">🏠 Häuschen · 35 Gold, 8 Holz<span>Platz für einen Dorfbewohner</span></button>
+   <button class="item" onclick="choose('guard')">🔫 Nachtwache · 60 Gold, 10 Stein<span>Schießt nachts auf Wolkenwesen</span></button>
+   <div id="selection" class="wide">Wähle links einen Bau und tippe auf ein freies Feld. Türme können auch direkt angeklickt werden.</div>
+   <div class="row wide"><button onclick="upgradeSelected()">⬆ Verbessern</button><button onclick="playSelected()">🎮 Mini-Spiel</button><button onclick="sellSelected()">Verkaufen</button></div>
+  </aside>
+ </div>
+</section>
+<div id="overlay" class="hidden"><div class="panel"><button class="xbtn" onclick="resumeGame()" aria-label="Schließen">✕</button><h2 id="overlayTitle">Pause</h2><p id="overlayText">Das Dorf ruht sich kurz aus.</p><div class="row"><button onclick="resumeGame()">Weiter</button><button onclick="backToMenu()">Zum Menü</button></div></div></div>
+<div id="cheatPanel" class="hidden"><div class="panel"><button class="xbtn" onclick="closeCheats()" aria-label="Schließen">✕</button><h2>🎁 Cheats</h2><p class="small">Code eingeben oder einen Knopf drücken.</p><input id="cheatInput" type="text" placeholder="z. B. gold" autocomplete="off" onkeydown="if(event.key==='Enter')redeemCode()"><div class="row"><button onclick="redeemCode()">Einlösen</button></div><div class="menu-buttons"><button onclick="grantCheat('gold')">+1000 🪙</button><button onclick="grantCheat('holz')">+200 🪵</button><button onclick="grantCheat('stein')">+200 🪨</button><button onclick="grantCheat('essen')">+100 🥕</button><button onclick="grantCheat('leben')">+10 ❤️</button><button onclick="closeCheats()">Schließen</button></div><p class="small">Codes: gold · holz · stein · essen · leben</p></div></div>
+<div id="slotPanel" class="modal hidden"><div class="panel"><button class="xbtn" onclick="closeSlots()" aria-label="Schließen">✕</button><h2>💾 Spielstände</h2><p id="slotInfo" class="small"></p><div id="slotList"></div></div></div>
+<div id="leavePanel" class="modal hidden"><div class="panel"><button class="xbtn" onclick="cancelLeave()" aria-label="Schließen">✕</button><h2>Nicht gespeichert!</h2><p>Wenn du jetzt gehst, ist alles weg, was du seit dem letzten Speichern gemacht hast.</p><div class="row"><button onclick="leaveAndSave()">Speichern und gehen</button><button onclick="exitToMenu()">Ohne Speichern gehen</button><button onclick="cancelLeave()">Bleiben</button></div></div></div>
+<section id="designer" style="display:none;min-height:100vh;background:linear-gradient(#a9e2ff,#e6f8ff);padding:8px">
+ <div class="topbar"><input id="dsgName" type="text" value="Mein Design" style="font:inherit;padding:8px;border:2px solid var(--brown);border-radius:12px;width:200px"><div class="row"><button onclick="dsgSave()">💾 Speichern</button><button onclick="openDesigns()">🖼️ Designs</button><button onclick="dsgShowCode()">🔗 Code</button><button onclick="$('dsgFile').click()">📷 Foto</button><button onclick="dsgNew()">🆕 Neu</button><button id="dsgBack" onclick="closeDesigner()">⌂ Menü</button></div></div>
+ <div class="row" style="margin:8px 0"><button onclick="dsgTool(1)">🌼 Blume</button><button onclick="dsgTool(2)">🌳 Baum</button><button onclick="dsgTool(3)">🪨 Stein</button><button onclick="dsgTool(4)">💧 Wasser</button><button onclick="dsgTool(5)">🟫 Weg</button><button onclick="dsgTool(0)">🧽 Radierer</button></div>
+ <div class="canvas-wrap" style="max-width:900px;margin:auto"><canvas id="dsgCanvas" width="900" height="600" style="touch-action:none"></canvas></div>
+ <input type="file" id="dsgFile" accept="image/*" style="display:none" onchange="importPhoto(this)"><textarea id="dsgCode" class="hidden" rows="3" readonly placeholder="Design-Code"></textarea>
+ <div id="dsgTip"></div>
+</section>
+<div id="mgMenu" class="modal hidden"><div class="panel"><button class="xbtn" onclick="closeMgMenu()" aria-label="Schließen">✕</button><h2>🎮 Minispiele</h2><p class="small">Spiele die Minispiele einzeln. Im Spiel gibt es dafür Belohnungen.</p><div id="mgMenuList"></div></div></div>
+<div id="designsPanel" class="modal hidden"><div class="panel"><button class="xbtn" onclick="closeDesigns()" aria-label="Schließen">✕</button><h2>🖼️ Designs</h2><p class="small">Deine Designs. Mit einem Code kannst du Designs von anderen herunterladen.</p><div id="designsList"></div><textarea id="designsCode" class="hidden" rows="3" readonly></textarea><div class="row" style="margin-top:10px"><input id="designsImport" type="text" placeholder="Design-Code einfügen" style="flex:1;min-width:180px;padding:8px;border:2px solid var(--brown);border-radius:12px;font:inherit"><button onclick="importDesign()">Herunterladen</button><button onclick="$('designsFile').click()">📂 Datei laden</button><input type="file" id="designsFile" accept=".twdesign,.txt" style="display:none" onchange="importDesignFile(this)"></div></div></div>
+<div id="mgPanel" class="modal hidden"><div class="panel"><button class="xbtn" onclick="endMinigame()" aria-label="Schließen">✕</button><h2 id="mgTitle">Mini-Spiel</h2><p id="mgInfo" class="small"></p><canvas id="mgCanvas" width="360" height="240"></canvas><p id="mgStatus" style="font-weight:bold;min-height:1.5em"></p><div class="row"><button id="mgAction" onclick="mgPress()">Start</button></div></div></div>
+<div id="keyPanel" class="modal hidden"><div class="panel"><button class="xbtn" onclick="closeKey()" aria-label="Schließen">✕</button><h2>🔑 Schlüssel</h2><p class="small">Füge deinen Schlüssel hier ein. Er wird nur auf diesem Gerät geprüft und nirgendwo hochgeladen.</p><textarea id="keyInput" rows="2" placeholder="Schlüssel hier einfügen" style="width:100%;box-sizing:border-box;border:2px solid var(--brown);border-radius:14px;padding:10px;font:inherit;margin:6px 0"></textarea><div class="row"><button onclick="checkKeyInput()">✅ Prüfen</button><button onclick="$('keyFile').click()">Datei auswählen</button></div><p id="keyStatus" class="small" style="font-weight:bold"></p></div></div>
+<div id="levelEditorPanel" class="modal hidden"><div class="panel" style="max-width:720px"><button class="xbtn" onclick="closeLevelEditor()" aria-label="Schließen">✕</button><h2>🛠️ Level-Editor</h2><p class="small">Erstelle eigene Level. Du kannst nur deine eigenen Level bearbeiten. Mit „Als Datei speichern“ bekommst du eine Datei für den USB-Stick.</p><input id="lvlName" type="text" value="Mein Level" placeholder="Name des Levels" style="width:100%;box-sizing:border-box;padding:8px;border:2px solid var(--brown);border-radius:12px;font:inherit;margin:4px 0"><div class="row"><label>Gold <input id="lvlGold" type="number" value="100" style="width:90px"></label><label>Holz <input id="lvlWood" type="number" value="20" style="width:90px"></label><label>Stein <input id="lvlStone" type="number" value="20" style="width:90px"></label><label>Nahrung <input id="lvlFood" type="number" value="15" style="width:90px"></label><label>Leben <input id="lvlLives" type="number" value="20" style="width:90px"></label></div><p><label>Schwierigkeit <select id="lvlDiff"><option value="cozy">Gemütlich</option><option value="normal" selected>Normal</option><option value="hard">Herausfordernd</option></select></label></p><p id="lvlHint" class="small"></p><div class="row"><button onclick="saveLevelFromEditor()">💾 In meine Levels speichern</button><button onclick="levelEditorDownload()">📥 Als Datei speichern</button><button onclick="levelEditorCode()">🔗 Code anzeigen</button></div><textarea id="lvlCode" rows="3" readonly placeholder="Hier erscheint der Code" style="width:100%;box-sizing:border-box;border:2px solid var(--brown);border-radius:12px;padding:8px;font:12px monospace"></textarea></div></div>
+<div id="levelsPanel" class="modal hidden"><div class="panel" style="max-width:660px"><button class="xbtn" onclick="closeLevels()" aria-label="Schließen">✕</button><h2>🗺️ Levels</h2><div id="levelFilterBtns" class="row"></div><div id="levelList"></div><h3>Level hinzufügen</h3><p class="small">Code einfügen oder eine Datei (z. B. vom USB-Stick) auswählen.</p><textarea id="levelsImport" rows="2" placeholder="TW-L1-..." style="width:100%;box-sizing:border-box;border:2px solid var(--brown);border-radius:12px;padding:8px;font:12px monospace"></textarea><div class="row"><button onclick="importLevelCode()">➕ Code hinzufügen</button><button onclick="$('levelsFile').click()">📂 Datei laden</button><input type="file" id="levelsFile" accept=".twlevel,.txt" style="display:none" onchange="importLevelFile(this)"></div><textarea id="levelsCode" class="hidden" rows="3" readonly style="width:100%;box-sizing:border-box;border:2px solid var(--brown);border-radius:12px;padding:8px;font:12px monospace;margin-top:8px"></textarea></div></div>
+<div id="devEditorPanel" class="modal hidden"><div class="panel" style="max-width:720px"><button class="xbtn" onclick="closeDevEditor()" aria-label="Schließen">✕</button><h2>💻 Developer Editor</h2><h3>Skript</h3><textarea id="devCode" rows="8" style="width:100%;font:13px monospace;box-sizing:border-box;border:2px solid var(--brown);border-radius:12px;padding:8px"></textarea><div class="row"><button onclick="devRun()">▶ Ausführen</button><button onclick="devHookOn()">🔁 Als Hook</button><button onclick="devHookOff()">⏹ Hook aus</button></div><p class="small">Verfügbar: game, toast, updateUI, TROPHIES und dt (nur beim Hook). Der Hook läuft bei jedem Spielschritt.</p><h3>Welten</h3><div id="devWorldBtns" class="row"></div><textarea id="devWorld" rows="8" style="width:100%;font:12px monospace;box-sizing:border-box;border:2px solid var(--brown);border-radius:12px;padding:8px;margin-top:8px"></textarea><div class="row"><button onclick="devSaveWorld()">💾 Welt speichern</button></div></div></div>
+<div id="devPanel" class="modal hidden"><div class="panel"><button class="xbtn" onclick="closeDev()" aria-label="Schließen">✕</button><h2>🛠️ Entwickler</h2><p class="small">Nur für freigegebene Geräte. Die Aktionen brauchen ein laufendes Spiel.</p><div class="menu-buttons"><button onclick="devAction('res')">+10000 Ressourcen</button><button onclick="devAction('lives')">Leben auf 99</button><button onclick="devAction('skip')">Welle überspringen</button><button onclick="devAction('happy')">Bewohner glücklich</button><button onclick="devAction('villager')">+1 Bewohner</button><button onclick="devAction('trophies')">Alle Trophäen</button><button onclick="devClear('villagers')">Alle Bewohner löschen</button><button onclick="devClear('enemies')">Alle Gegner löschen</button><button onclick="devClear('graves')">Alle Gräber löschen</button><button onclick="devClear('buildings')">Alle Bauwerke &amp; Türme löschen</button><button onclick="devClear('decor')">Dekoration ausblenden</button><button onclick="devClear('all')">Feld komplett leeren</button><button onclick="openLevelEditor()">🛠️ Level-Editor</button><button onclick="openDevEditor()">💻 Editor &amp; Welten</button><button onclick="lockDev()">🔒 Abmelden</button></div></div></div>
+<div id="confirmPanel" class="modal hidden"><div class="panel"><button class="xbtn" onclick="$('confirmPanel').classList.add('hidden')" aria-label="Schließen">✕</button><h2 id="confirmTitle">Achtung</h2><p id="confirmText"></p><div class="row"><button id="confirmYes" onclick="runConfirm()">OK</button><button onclick="$('confirmPanel').classList.add('hidden')">Abbrechen</button></div></div></div>
+<div id="trophyPanel" class="modal hidden"><div class="panel"><button class="xbtn" onclick="closeTrophies()" aria-label="Schließen">✕</button><h2>🏆 Trophäen</h2><p id="trophyInfo" class="small"></p><div id="trophyList"></div><div class="row"><button onclick="closeTrophies()">Schließen</button></div></div></div>
+<div id="toast"></div>
+<script>
+"use strict";
+/* Turmwächter in den Wolken – eigenständiges Canvas-Spiel ohne externe Dateien. */
+const $=id=>document.getElementById(id), canvas=$("field");let ctx=canvas.getContext("2d");
+ctx.imageSmoothingEnabled=false;
+const W=900,H=600,COLS=15,ROWS=10,CW=60,CH=60;
+const paths=[
+ [{x:0,y:2},{x:3,y:2},{x:3,y:5},{x:7,y:5},{x:7,y:8},{x:11,y:8},{x:11,y:5},{x:14,y:5}],
+ [{x:0,y:7},{x:3,y:7},{x:3,y:4},{x:6,y:4},{x:6,y:1},{x:10,y:1},{x:10,y:5},{x:14,y:5}],
+ [{x:7,y:0},{x:7,y:3},{x:5,y:3},{x:5,y:6},{x:9,y:6},{x:9,y:5},{x:14,y:5}]
+];
+const difficulties={
+ cozy:{name:"Gemütlich",gold:200,lives:30,hp:.72,speed:.82,reward:1.2,desc:"200 Gold, 30 Leben – entspannte Runden mit langsameren, schwächeren Gegnern."},
+ normal:{name:"Normal",gold:100,lives:20,hp:1,speed:1,reward:1,desc:"100 Gold, 20 Leben – ausgewogene Werte für dein Inselreich."},
+ hard:{name:"Herausfordernd",gold:60,lives:10,hp:1.35,speed:1.18,reward:.72,desc:"60 Gold, 10 Leben – flinke, robuste Gegner und weniger Gold."}
+};
+let settings=JSON.parse(localStorage.getItem("tw-settings")||'{"music":35,"fx":55,"pixel":true}');
+let difficulty=localStorage.getItem("tw-difficulty")||"normal";
+let game=null,raf=0,last=0,toastTimer=0;
+const SAVE_KEY="tw-save-v1";
+function saveSettings(){localStorage.setItem("tw-settings",JSON.stringify(settings))}
+function showSub(which){
+ const box=$("submenu");box.classList.remove("hidden");
+ if(which==="")return box.classList.add("hidden");
+ if(which==="difficulty"){
+  box.innerHTML="<h2>Schwierigkeit</h2>"+Object.entries(difficulties).map(([k,d])=>`<button class="choice" onclick="setDifficulty('${k}')"><strong>${d.name} ${difficulty===k?'✓':''}</strong>${d.desc}</button>`).join("");
+ }else if(which==="scores"){
+  box.innerHTML="<h2>Highscores</h2>"+Object.entries(difficulties).map(([k,d])=>`<p><b>${d.name}:</b> ${localStorage.getItem("tw-score-"+k)||0} Wellen</p>`).join("")+"<button onclick=\"$('submenu').classList.add('hidden')\">Schließen</button>";
+ }else{
+  box.innerHTML=`<h2>Einstellungen</h2><label>Musik-Lautstärke: <b id="mv">${settings.music}</b>%<input type="range" min="0" max="100" value="${settings.music}" oninput="settings.music=+this.value;$('mv').textContent=this.value;saveSettings()"></label><br><label>Effekte: <b id="fxv">${settings.fx}</b>%<input type="range" min="0" max="100" value="${settings.fx}" oninput="settings.fx=+this.value;$('fxv').textContent=this.value;saveSettings()"></label><p><label><input type="checkbox" ${settings.autoCycle?'checked':''} onchange="toggleAuto(this.checked)"> Automatische Tage und Nächte (Monster kommen nur auf Knopfdruck)</label></p><p>Spielfeldgröße: <input type="range" min="60" max="130" value="${settings.fieldScale||100}" oninput="setFieldScale(this.value)"> <b id="fsv">${settings.fieldScale||100}</b>%</p><p>Gerät: <button onclick="setDevice('phone')">📱 Handy</button> <button onclick="setDevice('pc')">💻 PC</button> <button onclick="setDevice('tablet')">📱 iPad / Tablet</button></p><p><label><input type="checkbox" ${settings.pixel?'checked':''} onchange="settings.pixel=this.checked;document.body.style.fontSize=this.checked?'14px':'16px';saveSettings()"> Pixel-Schrift-Skalierung</label></p><button onclick="showSub('')">Schließen</button>`;
+ }
+ box.insertAdjacentHTML("afterbegin",'<button class="xbtn" onclick="showSub(\'\')" aria-label="Schließen">✕</button>');
+}
+function setDifficulty(k){difficulty=k;localStorage.setItem("tw-difficulty",k);showSub("difficulty");}
+function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display="none",1900)}
+function startGame(){
+ $("menu").style.display="none";$("game").style.display="block";$("overlay").classList.add("hidden");
+ const d=difficulties[difficulty];
+ game={gold:d.gold,wood:20,stone:20,food:15,lives:d.lives,wave:0,phase:"day",time:0,paused:false,speed:1,selected:null,build:null,towers:[],buildings:[],enemies:[],shots:[],villagers:[],particles:[],spawn:[],spawnClock:0,dayClock:0,lanterns:[],boss:false,gameOver:false,night:false,lastSave:0};
+ for(let i=0;i<3;i++)game.villagers.push({x:390+i*35,y:340+i*25,phase:Math.random()*6});
+ updateUI();draw();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+}
+function exitToMenu(){mg=null;cancelAnimationFrame(mgRaf);$("mgPanel").classList.add("hidden");$("leavePanel").classList.add("hidden");$("slotPanel").classList.add("hidden");["cheatPanel","trophyPanel","confirmPanel"].forEach(i=>$(i).classList.add("hidden"));if(game){cancelAnimationFrame(raf);game=null}$("game").style.display="none";$("overlay").classList.add("hidden");$("menu").style.display="flex";$("submenu").classList.add("hidden")}
+function choose(type){if(!game||(game.phase!=="day"&&!game.sandbox)){toast("Bauen geht zwischen den Wellen.");return}game.build=type;game.selected=null;$("selection").textContent="Ausgewählt: "+typeName(type)+". Tippe auf ein freies Feld."}
+function typeName(t){return ({cannon:"Kanone",mage:"Magier",wind:"Windfalle",lantern:"Laterne",lumber:"Holzfäller",quarry:"Steinbruch",farm:"Bauernhof",well:"Brunnen",smith:"Schmiede",house:"Häuschen",guard:"Nachtwache"})[t]||t}
+const costs={cannon:{gold:45},mage:{gold:65},wind:{gold:40},lantern:{gold:25},lumber:{gold:30,stone:5},quarry:{gold:35,wood:5},farm:{gold:30,wood:5},well:{gold:40,stone:8},smith:{gold:55,stone:10},house:{gold:35,wood:8},guard:{gold:60,stone:10}};
+function canPay(c){if(game.sandbox)return true;return game.gold>= (c.gold||0)&&game.wood>=(c.wood||0)&&game.stone>=(c.stone||0)}
+function pay(c){if(game.sandbox)return;game.gold-=c.gold||0;game.wood-=c.wood||0;game.stone-=c.stone||0}
+function onField(e){
+ if(!game||game.paused||game.gameOver)return;
+ const r=canvas.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*W/CW),y=Math.floor((e.clientY-r.top)/r.height*H/CH);
+ if(x<0||x>=COLS||y<0||y>=ROWS)return;
+ const obj=[...game.towers,...game.buildings].find(o=>o.x===x&&o.y===y);
+ if(obj){game.selected=obj;game.build=null;$("selection").textContent=typeName(obj.type)+(obj.level?" · Stufe "+obj.level:"")+" – "+(obj.type in costs?"Klicke Verbessern oder Verkaufen.":"Dorfgebäude");return}
+ if(!game.build)return;
+ if(game.phase!=="day"&&!game.sandbox){toast("Während einer Welle wird nicht gebaut.");return}
+ if(!game.sandbox&&(isPath(x,y)|| (x>6&&x<9&&y>3&&y<6))){toast("Dort verläuft der Weg oder steht die Burg.");return}
+ if(game.towers.some(o=>o.x===x&&o.y===y)||game.buildings.some(o=>o.x===x&&o.y===y)){return}
+ const c=costs[game.build];if(!canPay(c)){toast("Dafür fehlen Ressourcen!");return}
+ pay(c);const obj2={type:game.build,x,y,level:1,cool:0,flash:0};
+ if(["cannon","mage","wind","lantern"].includes(obj2.type))game.towers.push(obj2);else game.buildings.push(obj2);
+ game.build=null;game.selected=obj2;game.dirty=true;updateUI();
+}
+canvas.addEventListener("pointerdown",onField);
+function upgradeSelected(){
+ const o=game&&game.selected;if(!o){toast("Wähle zuerst etwas aus.");return}
+ if(o.level>=MAX_LEVEL){toast("Schon auf höchster Stufe!");return}
+ const price=({cannon:28,mage:38,wind:25,lantern:15,lumber:22,quarry:22,farm:22,well:25,smith:30,house:20,guard:30})[o.type]*(o.level);
+ const discount=game.buildings.some(b=>b.type==="smith")?.85:1,cost=Math.ceil(price*discount);
+ if(!game.sandbox&&game.gold<cost){toast("Nicht genug Gold.");return}if(!game.sandbox)game.gold-=cost;o.level++;game.dirty=true;toast("Ausgebaut auf Stufe "+o.level+"!");updateUI();
+}
+function sellSelected(){
+ const o=game&&game.selected;if(!o){toast("Wähle zuerst etwas aus.");return}
+ const arr=game.towers.includes(o)?game.towers:game.buildings,idx=arr.indexOf(o);if(idx<0)return;
+ const base=costs[o.type];game.gold+=Math.floor(((base.gold||0)+Math.max(0,o.level-1)*15)*.6);arr.splice(idx,1);game.selected=null;game.dirty=true;$("selection").textContent="Verkauft – 60 % des Grundpreises zurück.";updateUI();
+}
+function isPath(x,y){return paths.some(p=>{for(let i=0;i<p.length-1;i++){let a=p[i],b=p[i+1];if(a.x===b.x&&x===a.x&&y>=Math.min(a.y,b.y)&&y<=Math.max(a.y,b.y))return true;if(a.y===b.y&&y===a.y&&x>=Math.min(a.x,b.x)&&x<=Math.max(a.x,b.x))return true}return false})}
+function startWave(){if(game)game.dirty=true;if(game&&game.phase==="day")game.lifeAtWaveStart=game.lives;
+ if(!game||game.phase!=="day"||game.gameOver)return;
+ game.wave++;game.phase="night";game.night=true;game.spawn=[];game.boss=game.wave===11;
+ const d=difficulties[difficulty],count=5+game.wave*2;
+ for(let i=0;i<count;i++){
+  let type=(game.wave>2&&i%5===3)?"storm":(game.wave>1&&i%3===1)?"spirit":"bunny";
+  game.spawn.push({type,path:i%3,delay:i*650});
+ }
+ if(game.wave>=3)game.spawn.push({type:"firefly",path:1,delay:count*650+500});
+ if(game.wave===11)game.spawn.push({type:"boss",path:0,delay:count*650+1300});
+ game.spawnClock=0;game.spawned=0;$("waveBtn").disabled=true;toast(game.boss?"Ein Wolkenboss naht!":"Die Wolkenwesen kommen!");
+ updateUI();
+}
+function spawnEnemy(s){
+ const specs={bunny:{hp:25,speed:65,reward:8,color:"#f3a5bb",size:12},spirit:{hp:95,speed:30,reward:13,color:"#8e83d6",size:17},storm:{hp:40,speed:52,reward:10,color:"#f4d36c",size:13,fly:true},firefly:{hp:28,speed:43,reward:12,color:"#a6ef80",size:10,fly:true},boss:{hp:900,speed:20,reward:120,color:"#ef8b79",size:30,boss:true}};
+ const spec=specs[s.type],p=paths[s.path],start=p[0];
+ game.enemies.push({...spec,type:s.type,x:start.x*CW+30,y:start.y*CH+30,path:p,segment:0,progress:0,slow:0,life:spec.hp*difficulties[difficulty].hp*(game.night?1.12:1),max:spec.hp*difficulties[difficulty].hp*(game.night?1.12:1),reward:Math.max(2,Math.floor(spec.reward*difficulties[difficulty].reward)),fly:!!spec.fly,boss:!!spec.boss});
+}
+function togglePause(){if(!game)return;game.paused=!game.paused;$("pauseBtn").textContent=game.paused?"▶ Weiter":"Ⅱ Pause";if(game.paused)showOverlay("Pause","Dein Dorf macht eine kleine Pause.");else $("overlay").classList.add("hidden")}
+function resumeGame(){if(game){game.paused=false;$("pauseBtn").textContent="Ⅱ Pause"}$("overlay").classList.add("hidden")}
+function toggleSpeed(){if(!game)return;game.speed=game.speed===1?2:1;$("speedBtn").textContent=game.speed+"×"}
+function showOverlay(t,m){$("overlayTitle").textContent=t;$("overlayText").textContent=m;$("overlay").classList.remove("hidden")}
+function updateUI(){
+ if(!game)return;for(const [id,key] of [["gold","gold"],["wood","wood"],["stone","stone"],["food","food"],["lives","lives"],["wave","wave"]])$(id).textContent=game[key];
+ $("clock").textContent=settings.autoCycle&&game.phase==="day"?(game.cycle==="dusk"?"Sonnenuntergang":game.cycle==="night"?"Nacht":"Tag"):game.phase==="night"?"Nacht":(["Morgen","Tag","Abend"][Math.floor(game.dayClock/8)%3]||"Morgen");
+ $("waveBtn").textContent=game.phase==="night"?"Welle läuft":"▶ Nächste Welle";$("waveBtn").disabled=game.phase!=="day"||game.gameOver;$("pop").textContent=game.villagers.length;$("happy").textContent=Math.round(avgHappy());checkTrophies();updateTrophyBadge();
+}
+function loop(now){if(!game)return;const dt=Math.min(.05,(now-last)/1000||0);last=now;if(!game.paused&&!game.gameOver)update(dt*game.speed);draw();raf=requestAnimationFrame(loop)}
+function update(dt){
+ game.time+=dt;game.dayClock+=dt*.15;if(devHook)runDevHook(dt);updateCycle(dt);updateVillagers(dt);updateGuards(dt);updateDeaths(dt);
+ 
+ if(game.phase==="day"){
+  
+ }else{
+  game.spawnClock+=dt*1000;
+  while(game.spawn.length&&game.spawn[0].delay<=game.spawnClock){spawnEnemy(game.spawn.shift())}
+  updateEnemies(dt);updateTowers(dt);updateShots(dt);
+  if(!game.spawn.length&&game.enemies.length===0){finishWave()}
+ }
+ updateParticles(dt);updateFx(dt);updateUI();
+}
+function finishWave(){game.dirty=true;game.cleared=(game.cleared||0)+1;if(game.lives===game.lifeAtWaveStart)game.perfectWaves=(game.perfectWaves||0)+1;
+ game.phase="day";game.night=false;game.dayClock=0;game.gold+=15+game.wave*3+game.villagers.length*2;
+ game.wood+=Math.round(game.buildings.filter(b=>b.type==="lumber").reduce((n,b)=>n+b.level*3,0)*workFactor());
+ game.stone+=Math.round(game.buildings.filter(b=>b.type==="quarry").reduce((n,b)=>n+b.level*2,0)*workFactor());
+ game.food+=Math.round(game.buildings.filter(b=>b.type==="farm").reduce((n,b)=>n+b.level*3,0)*workFactor());
+ if(game.buildings.some(b=>b.type==="well"))game.gold+=game.buildings.filter(b=>b.type==="well").reduce((n,b)=>n+b.level*5,0);
+ populationTick();
+ const score=Number(localStorage.getItem("tw-score-"+difficulty)||0);if(game.wave>score)localStorage.setItem("tw-score-"+difficulty,game.wave);
+ $("selection").textContent="Die Welle ist geschafft! Das Dorf ist wach. Sammle Ressourcen und baue weiter.";
+ toast("Welle geschafft! Das Dorf erhält Ressourcen.");updateUI();
+}
+function updateEnemies(dt){
+ const d=difficulties[difficulty];
+ for(let i=game.enemies.length-1;i>=0;i--){
+  const e=game.enemies[i];e.slow=Math.max(0,e.slow-dt);let speed=e.speed*d.speed*(e.slow>0?.48:1);
+  if(e.fly){const target={x:450,y:300};const dx=target.x-e.x,dy=target.y-e.y,len=Math.hypot(dx,dy)||1;e.x+=dx/len*speed*dt*1.3;e.y+=dy/len*speed*dt*1.3;if(len<22){reachCastle(i);continue}}
+  else{
+   let a=e.path[e.segment],b=e.path[e.segment+1];if(!b){reachCastle(i);continue}
+   const tx=b.x*CW+30,ty=b.y*CH+30,dx=tx-e.x,dy=ty-e.y,len=Math.hypot(dx,dy)||1,step=speed*dt;
+   if(len<=step){e.x=tx;e.y=ty;e.segment++;if(e.segment>=e.path.length-1){reachCastle(i);continue}}else{e.x+=dx/len*step;e.y+=dy/len*step}
+  }
+ }
+}
+function reachCastle(i){game.enemies.splice(i,1);game.lives--;game.villagers.forEach(v=>{v.happy=Math.max(0,(v.happy===undefined?50:v.happy)-12)});if(game.lives<=0){game.gameOver=true;showOverlay("Deine Burg braucht eine Pause","Die Wolkenwesen haben die Burg erreicht. Dein bester Wert wurde gespeichert.");}}
+function updateTowers(dt){
+ for(const t of game.towers){
+  t.cool=Math.max(0,t.cool-dt);t.recoil=Math.max(0,(t.recoil||0)-dt*4);if(t.type==="lantern")continue;
+  const range=({cannon:145,mage:190,wind:115})[t.type]+t.level*9;
+  const targets=game.enemies.filter(e=>Math.hypot(e.x-(t.x*CW+30),e.y-(t.y*CH+30))<range&&(t.type!=="cannon"||!e.fly));
+  if(!targets.length)continue;
+  if(t.type==="wind"){for(const e of targets){e.slow=Math.max(e.slow,.9);if(t.cool<=0){e.life-=2+t.level*1.5;if(e.life<=0)killEnemy(e)}}t.cool=.8;continue}
+  const e0=targets[0];t.aim=Math.atan2(e0.y-(t.y*CH+30),e0.x-(t.x*CW+30));if(t.cool<=0){game.shots.push({x:t.x*CW+30,y:t.y*CH+30,target:e0,damage:(t.type==="mage"?30:19)*t.level,kind:t.type,t:0});t.cool=t.type==="mage"?1.5:.85;t.recoil=1;(game.fx=game.fx||[]).push({type:"flash",x:t.x*CW+30+Math.cos(t.aim)*26,y:t.y*CH+30+Math.sin(t.aim)*26,dur:.12,t:0})}
+ }
+}
+function killEnemy(e){const i=game.enemies.indexOf(e);if(i<0)return;if(e.boss)game.bossKilled=true;game.gold+=e.reward;for(let n=0;n<5;n++)game.particles.push({x:e.x,y:e.y,vx:(Math.random()-.5)*60,vy:(Math.random()-.5)*60,life:.5,color:e.color});game.enemies.splice(i,1)}
+function updateShots(dt){
+ game.fx=game.fx||[];
+ for(const e of game.enemies)e.hit=Math.max(0,(e.hit||0)-dt);
+ for(let i=game.shots.length-1;i>=0;i--){
+  const s=game.shots[i],e=s.target;
+  if(!game.enemies.includes(e)){game.shots.splice(i,1);continue}
+  s.t=(s.t||0)+dt/.22;
+  if(s.t<1)continue;
+  game.shots.splice(i,1);
+  e.life-=s.damage;e.hit=.18;
+  game.fx.push({type:"boom",x:e.x,y:e.y,dur:.45,t:0,kind:s.kind});
+  for(let k=0;k<5;k++)game.particles.push({x:e.x,y:e.y,vx:(Math.random()-.5)*90,vy:-Math.random()*60-20,life:.5,color:"#9c8b74"});
+  if(e.life<=0)killEnemy(e);
+ }
+}
+function updateParticles(dt){game.particles=game.particles.filter(p=>(p.life-=dt)>0);game.particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt})}
+// ===== Animal-Crossing-Grafik (nur Darstellung, Spiellogik unverändert) =====
+const ACC={grassA:"#a6e39a",grassB:"#98d98a",pathEdge:"#e2c58e",path:"#f5e3b8",outline:"#5b4534",wood:"#c98f5e",pink:"#f6a6b2",shadow:"rgba(70,80,40,.22)"};
+function hash(x,y){let h=Math.imul(x,374761393)^Math.imul(y,668265263);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967295}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function paintRR(x,y,w,h,r,fill,lw=3){rr(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=lw;ctx.lineJoin="round";ctx.strokeStyle=ACC.outline;ctx.stroke()}
+function roofTri(x,y,w,h,fill){ctx.beginPath();ctx.moveTo(x,y+h);ctx.lineTo(x+w/2,y);ctx.lineTo(x+w,y+h);ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=3;ctx.lineJoin="round";ctx.strokeStyle=ACC.outline;ctx.stroke()}
+function ellipseOut(x,y,rx,ry,fill,lw=2.5){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=lw;ctx.strokeStyle=ACC.outline;ctx.stroke()}
+function dot(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill()}
+function shadow(x,y,rx){ctx.beginPath();ctx.ellipse(x,y,rx,rx*.35,0,0,Math.PI*2);ctx.fillStyle=ACC.shadow;ctx.fill()}
+function face(x,y,s=1){
+ dot(x-4*s,y,2*s,ACC.outline);dot(x+4*s,y,2*s,ACC.outline);
+ dot(x-3.3*s,y-.8*s,.7*s,"#fff");dot(x+4.7*s,y-.8*s,.7*s,"#fff");
+ dot(x-8*s,y+3*s,2.2*s,"rgba(240,130,140,.6)");dot(x+8*s,y+3*s,2.2*s,"rgba(240,130,140,.6)");
+}
+function drawLevel(cx,cy,level){
+ if(level<=5){for(let i=0;i<level;i++)ellipseOut(cx+(i-(level-1)/2)*9,cy,3.6,3.6,"#f5c04a",1.5);return}
+ ctx.font="bold 11px 'Trebuchet MS', sans-serif";ctx.textAlign="center";ctx.fillStyle="#f5c04a";ctx.strokeStyle=ACC.outline;ctx.lineWidth=2;ctx.strokeText("Lv "+level,cx,cy+4);ctx.fillText("Lv "+level,cx,cy+4);ctx.textAlign="left";
+}
+
+function draw(){
+ if(!game)return;
+ ctx.imageSmoothingEnabled=true;
+ const night=darknessNow()>=.5;
+ // Wiese mit weichem Karomuster
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){ctx.fillStyle=(x+y)%2?ACC.grassA:ACC.grassB;ctx.fillRect(x*CW,y*CH,CW,CH)}
+ // Grasbüschel und Blumen (fest pro Feld, daher ohne Flackern)
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+  const px=x*CW,py=y*CH;
+  ctx.beginPath();ctx.ellipse(px+hash(x+5,y)*44+8,py+hash(x,y+5)*44+8,5,2.5,0,0,Math.PI*2);ctx.fillStyle="rgba(90,150,80,.35)";ctx.fill();
+  if(hash(x*3+1,y*5+2)>.8){
+   const c=["#fff7b0","#ffd6e4","#ffffff","#d7ecff"][Math.floor(hash(x,y*2)*4)];
+   const fx=px+12+hash(y,x)*36,fy=py+12+hash(x+9,y)*36;
+   for(let k=0;k<5;k++)dot(fx+Math.cos(k*1.256)*3.2,fy+Math.sin(k*1.256)*3.2,2.6,c);
+   dot(fx,fy,1.6,"#f5b041");
+  }
+ }
+ // Wege mit abgerundeten Kanten
+ paths.forEach(p=>{
+  const trace=()=>{ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(q.x*CW+30,q.y*CH+30):ctx.moveTo(q.x*CW+30,q.y*CH+30))};
+  ctx.lineCap="round";ctx.lineJoin="round";
+  trace();ctx.strokeStyle=ACC.pathEdge;ctx.lineWidth=42;ctx.stroke();
+  trace();ctx.strokeStyle=ACC.path;ctx.lineWidth=30;ctx.stroke();
+ });
+ // Dorfplatz und Burg
+ ctx.beginPath();ctx.ellipse(450,300,80,68,0,0,Math.PI*2);ctx.fillStyle="#f6e7c1";ctx.fill();ctx.lineWidth=4;ctx.strokeStyle=ACC.pathEdge;ctx.stroke();
+ drawDesign();drawCastle(night);
+ // Bäume am Spielfeldrand (Dekoration)
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+  if(!(x===0||x===COLS-1||y===0||y===ROWS-1))continue;
+  if(hash(x*7+3,y*11+5)<.45||isPath(x,y))continue;
+  if(game.towers.some(o=>o.x===x&&o.y===y)||game.buildings.some(o=>o.x===x&&o.y===y))continue;
+  drawTree(x*CW,y*CH);
+ }
+ for(const b of game.buildings)drawBuilding(b);
+ for(const t0 of game.towers)drawTower(t0,night);
+ game.villagers.forEach(drawVillager);
+ game.enemies.forEach(drawEnemy);
+ game.shots.forEach(s=>{
+  const tx=s.target.x,ty=s.target.y,p=Math.min(1,s.t||0);
+  const x=s.x+(tx-s.x)*p,y=s.y+(ty-s.y)*p-Math.sin(p*Math.PI)*(s.kind==="mage"?10:34);
+  if(s.kind==="mage"){dot(x,y,9,"rgba(216,170,255,.35)");dot(x,y,4.5,"#d8aaff")}
+  else ellipseOut(x,y,5,5,"#5d6670",1.5);
+ });
+ game.particles.forEach(p=>{ctx.globalAlpha=Math.max(0,Math.min(1,p.life*2));dot(p.x,p.y,3.5,p.color);ctx.globalAlpha=1});
+ drawGraves(night);drawFx();
+ // Nachtstimmung mit leuchtenden Laternen
+ const dk=darknessNow();if(dk>0){
+  ctx.fillStyle="rgba(25,35,85,"+(.38*dk).toFixed(3)+")";ctx.fillRect(0,0,W,H);
+  game.towers.filter(o=>o.type==="lantern").forEach(o=>{
+   const cx=o.x*CW+30,cy=o.y*CH+22,g=ctx.createRadialGradient(cx,cy,4,cx,cy,95);
+   g.addColorStop(0,"rgba(255,236,170,.75)");g.addColorStop(1,"rgba(255,236,170,0)");
+   ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,95,0,Math.PI*2);ctx.fill();
+  });
+ }
+ // Sanfter Rand-Verlauf
+ const vg=ctx.createRadialGradient(W/2,H/2,H*.38,W/2,H/2,W*.62);
+ vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(90,70,30,.22)");
+ ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+ if(game.selected){ctx.save();ctx.setLineDash([6,4]);ctx.strokeStyle="#ffffff";ctx.lineWidth=3;rr(game.selected.x*CW+4,game.selected.y*CH+4,CW-8,CH-8,14);ctx.stroke();ctx.restore()}
+ if(game.build){
+  const label="Bau: "+typeName(game.build);
+  ctx.font="bold 14px 'Trebuchet MS', sans-serif";
+  const w=ctx.measureText(label).width+22;
+  rr(12,12,w,28,14);ctx.fillStyle="rgba(255,250,235,.95)";ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=ACC.outline;ctx.stroke();
+  ctx.fillStyle=ACC.outline;ctx.fillText(label,23,31);
+ }
+}
+function drawCastle(night){
+ shadow(450,342,78);
+ paintRR(414,256,72,80,12,"#f8e0b0");
+ paintRR(398,240,26,96,10,"#f3caa0");
+ paintRR(476,240,26,96,10,"#f3caa0");
+ roofTri(394,214,34,28,"#e0766b");
+ roofTri(472,214,34,28,"#e0766b");
+ roofTri(410,224,80,32,"#d9675e");
+ ctx.beginPath();ctx.moveTo(450,224);ctx.lineTo(450,190);ctx.lineWidth=3;ctx.strokeStyle=ACC.outline;ctx.stroke();
+ ctx.beginPath();ctx.moveTo(450,190);ctx.lineTo(472,198);ctx.lineTo(450,206);ctx.closePath();ctx.fillStyle=ACC.pink;ctx.fill();ctx.lineWidth=2;ctx.stroke();
+ paintRR(405,264,12,16,6,night?"#ffe38a":"#fff6c9",2);
+ paintRR(483,264,12,16,6,night?"#ffe38a":"#fff6c9",2);
+ paintRR(438,296,24,36,12,"#8a5a44",2.5);
+}
+function drawTree(px,py){
+ shadow(px+30,py+54,15);
+ paintRR(px+26,py+34,8,20,3,ACC.wood,2.5);
+ ellipseOut(px+30,py+25,21,19,"#7cc46f");
+ dot(px+23,py+18,5,"#c9f2b8");
+}
+function drawBuilding(b){
+ const x=b.x*CW,y=b.y*CH;
+ const pal={lumber:["#f0c79a","#8a5a3a"],quarry:["#d7d0c3","#7d776c"],farm:["#f8dc92","#d9675e"],well:["#b4e4ee","#5fa8c2"],house:["#fff1d6","#d97b6e"],smith:["#eec8b0","#6c5a54"],guard:["#d8e3b8","#5b6f4a"]}[b.type]||["#fff","#d97b6e"];
+ shadow(x+30,y+55,20);
+ paintRR(x+12,y+28,36,26,6,pal[0]);
+ roofTri(x+7,y+12,46,20,pal[1]);
+ paintRR(x+26,y+38,9,16,4,"#8a5a44",2.5);if(b.doorT>0){paintRR(x+34,y+38,3,16,1,"#8a5a44",1.5)}
+ dot(x+19,y+38,3,"#fff6c9");dot(x+41,y+38,3,"#fff6c9");
+ if(b.type==="lumber")paintRR(x+41,y+46,12,5,2.5,"#c98f5e",2);
+ if(b.type==="quarry")ellipseOut(x+50,y+49,6,4.5,"#b8b2a6",2);
+ if(b.type==="farm")paintRR(x+6,y+50,48,7,3,"#8fd16f",2);
+ if(b.type==="well"){ellipseOut(x+30,y+48,14,5,"#d9dfe2",2.5);ellipseOut(x+30,y+48,9,3,"#7fd0ea",1.5)}
+ if(b.type==="guard"){ctx.save();ctx.translate(x+44,y+42);ctx.rotate(b.aim||0);ctx.translate(-(b.recoil||0)*4,0);paintRR(-6,-2,20,4,2,"#5a4a3a",1.5);ctx.restore()}
+ if(b.type==="smith"){paintRR(x+40,y+8,6,14,2,"#8d7364",2.5);dot(x+43,y+5,3.5,"rgba(255,255,255,.85)")}
+ drawLevel(x+30,y+60,b.level);
+}
+function drawTower(t0,night){
+ const x=t0.x*CW,y=t0.y*CH,bob=Math.sin(game.time*2+t0.x)*1.5;
+ shadow(x+30,y+54,18);
+ const base={cannon:"#c7ccd3",mage:"#cbb8f4",wind:"#b8ecd9",lantern:"#f2dcaa"}[t0.type];
+ paintRR(x+16,y+30,28,24,8,base);
+ if(t0.type==="cannon"){paintRR(x+11,y+14+bob,26,16,6,"#7b8591");ctx.save();ctx.translate(x+24,y+20+bob);ctx.rotate(t0.aim||0);ctx.translate(-(t0.recoil||0)*8,0);paintRR(-4,-6,28,12,6,"#5d6670",2.5);ctx.restore();ellipseOut(x+20,y+36,3.6,3.6,"#7a5b44",1.5)}
+ if(t0.type==="mage"){roofTri(x+12,y+4+bob,36,28,"#8c6bd1");ellipseOut(x+30,y+18+bob,3.4,3.4,"#fff3a6",1.5)}
+ if(t0.type==="wind"){
+  ctx.save();ctx.translate(x+30,y+14+bob);
+  for(let k=0;k<4;k++){ctx.save();ctx.rotate(game.time*3+k*Math.PI/2);ctx.beginPath();ctx.ellipse(0,-8,4,8,0,0,Math.PI*2);ctx.fillStyle="#ffffff";ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=ACC.outline;ctx.stroke();ctx.restore()}
+  dot(0,0,3.6,"#f2c94c");ctx.restore();
+ }
+ if(t0.type==="lantern"){paintRR(x+28,y+20,4,12,2,"#8a6a4d",2);paintRR(x+21,y+6+bob,18,16,6,night?"#ffe38a":"#ffd36b",2.5)}
+ drawLevel(x+30,y+60,t0.level);
+}
+function drawEnemy(e){
+ const bob=Math.sin(game.time*6+e.x*.05)*2,r=e.size/2+2,y=e.y+bob;
+ shadow(e.x,e.y+r+4,r*.9);
+ if(e.fly){
+  const flap=Math.sin(game.time*14+e.y)*3;
+  ellipseOut(e.x-r+1,y-r*.2,5,3+Math.abs(flap)*.5,"#ffffff",1.5);
+  ellipseOut(e.x+r-1,y-r*.2,5,3+Math.abs(flap)*.5,"#ffffff",1.5);
+ }
+ if(e.type==="firefly")dot(e.x,y,r+7,"rgba(255,250,170,.35)");
+ ellipseOut(e.x,y,r*1.1,r,e.color,2.5);if((e.hit||0)>0){ctx.save();ctx.globalAlpha=Math.min(.85,e.hit/.18);dot(e.x,y,r*1.1,"#ffffff");ctx.restore()}
+ face(e.x,y-r*.1,Math.max(.55,r/13));
+ const hw=Math.max(24,r*2.6),hx=e.x-hw/2,hy=y-r-10;
+ rr(hx,hy,hw,6,3);ctx.fillStyle="#fff";ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle=ACC.outline;ctx.stroke();
+ const frac=Math.max(0,Math.min(1,e.life/e.max));
+ if(frac>0){rr(hx,hy,Math.max(6,hw*frac),6,3);ctx.fillStyle=frac>.35?"#7bd17a":"#f08a7e";ctx.fill()}
+}
+document.body.style.fontSize=settings.pixel?"14px":"16px";
+document.body.style.fontSize=settings.pixel?"14px":"16px";
+// ===== Cheat-Menü (nur zum Ausprobieren) =====
+const CHEATS={gold:{gold:1000},holz:{wood:200},stein:{stone:200},essen:{food:100},leben:{lives:10}};
+let cheatWasPaused=false;
+function toggleCheats(){
+ if(!game){toast("Starte zuerst ein Spiel.");return}
+ if(!$("cheatPanel").classList.contains("hidden")){closeCheats();return}
+ if(game.cheated){openCheatPanel();return}
+ showConfirm("Achtung!","Mit Cheats kannst du in diesem Spiel keine Trophäen mehr bekommen. Bereits verdiente Trophäen bleiben erhalten. Trotzdem Cheats nutzen?","Ja, Cheats nutzen",()=>{
+  if(!game)return;game.cheated=true;openCheatPanel();toast("Cheats aktiv – in diesem Spiel gibt es keine Trophäen mehr.");
+ });
+}
+function openCheatPanel(){cheatWasPaused=game.paused;game.paused=true;$("pauseBtn").textContent="▶ Weiter";$("cheatPanel").classList.remove("hidden");$("cheatInput").focus()}
+function closeCheats(){
+ $("cheatPanel").classList.add("hidden");
+ if(game){game.paused=cheatWasPaused;$("pauseBtn").textContent=game.paused?"▶ Weiter":"Ⅱ Pause"}
+}
+function grantCheat(key){
+ if(!game){toast("Starte zuerst ein Spiel.");return}
+ const reward=CHEATS[key];
+ if(!reward){toast("Unbekannter Code.");return}
+ for(const [res,amount] of Object.entries(reward))game[res]+=amount;game.dirty=true;
+ updateUI();toast("Cheat aktiviert! 🎉");
+}
+function redeemCode(){
+ const code=$("cheatInput").value.trim().toLowerCase();
+ $("cheatInput").value="";
+ if(!code)return;
+ grantCheat(code);
+}
+document.addEventListener("keydown",e=>{
+ if(e.key!=="Escape")return;
+ if(!$("confirmPanel").classList.contains("hidden")){$("confirmPanel").classList.add("hidden");return}
+ if(!$("mgPanel").classList.contains("hidden")){endMinigame();return}
+ if(!$("slotPanel").classList.contains("hidden")){closeSlots();return}
+ if(!$("leavePanel").classList.contains("hidden")){cancelLeave();return}
+ if(!$("trophyPanel").classList.contains("hidden")){closeTrophies();return}
+ if(!$("cheatPanel").classList.contains("hidden")){closeCheats();return}
+ if(game&&!$("overlay").classList.contains("hidden"))resumeGame();
+});
+// ===== Stufen, Trophäen und Belohnungen =====
+const MAX_LEVEL=10;
+const ICONS={gold:"🪙",wood:"🪵",stone:"🪨",food:"🥕",lives:"❤️"};
+const TROPHIES=[
+ {id:"tower1",icon:"🏹",name:"Erster Wächter",desc:"Baue deinen ersten Verteidigungsturm.",reward:{gold:50},check:g=>g.towers.length>=1},
+ {id:"build1",icon:"🏡",name:"Erstes Zuhause",desc:"Baue dein erstes Dorfgebäude.",reward:{wood:20},check:g=>g.buildings.length>=1},
+ {id:"build10",icon:"🏘️",name:"Kleine Siedlung",desc:"Habe insgesamt 10 Bauwerke.",reward:{gold:150,stone:30},check:g=>g.towers.length+g.buildings.length>=10},
+ {id:"allTowers",icon:"🗼",name:"Komplette Abwehr",desc:"Besitze alle vier Turmarten gleichzeitig.",reward:{gold:200},check:g=>["cannon","mage","wind","lantern"].every(t=>g.towers.some(o=>o.type===t))},
+ {id:"wave1",icon:"🌤️",name:"Erste Welle",desc:"Überstehe deine erste Welle.",reward:{gold:60},check:g=>(g.cleared||0)>=1},
+ {id:"wave5",icon:"⛅",name:"Halbzeit-Held",desc:"Überstehe 5 Wellen.",reward:{gold:150,wood:40},check:g=>(g.cleared||0)>=5},
+ {id:"wave10",icon:"🌈",name:"Wolkenbezwinger",desc:"Überstehe 10 Wellen.",reward:{gold:400,stone:60,wood:60,food:30},check:g=>(g.cleared||0)>=10},
+ {id:"boss",icon:"👑",name:"Bosskämpfer",desc:"Besiege den Wolkenboss.",reward:{gold:500},check:g=>!!g.bossKilled},
+ {id:"perfect",icon:"💎",name:"Makellose Verteidigung",desc:"Überstehe eine Welle ohne ein Leben zu verlieren.",reward:{gold:120},check:g=>(g.perfectWaves||0)>=1},
+ {id:"maxLevel",icon:"🏅",name:"Meisterbauer",desc:"Bringe ein Bauwerk auf die höchste Stufe.",reward:{gold:250},check:g=>[...g.towers,...g.buildings].some(o=>o.level>=MAX_LEVEL)},
+ {id:"lvl5",icon:"🔨",name:"Ausgebaut",desc:"Bringe ein Bauwerk auf Stufe 5.",reward:{wood:50,stone:50},check:g=>[...g.towers,...g.buildings].some(o=>o.level>=5)},
+ {id:"villagers5",icon:"🧺",name:"Dorfgemeinschaft",desc:"Habe 5 Dorfbewohner.",reward:{food:50},check:g=>g.villagers.length>=5},
+ {id:"gold1000",icon:"💰",name:"Schatzkammer",desc:"Besitze gleichzeitig 1000 Gold.",reward:{gold:300},check:g=>g.gold>=1000},
+ {id:"hard5",icon:"🔥",name:"Mutiger Hüter",desc:"Überstehe 5 Wellen auf Herausfordernd.",reward:{gold:300},check:g=>difficulty==="hard"&&(g.cleared||0)>=5}
+];
+let confirmCb=null;
+function showConfirm(title,text,yesLabel,cb){
+ $("confirmTitle").textContent=title;$("confirmText").textContent=text;$("confirmYes").textContent=yesLabel;
+ confirmCb=cb;$("confirmPanel").classList.remove("hidden");
+}
+function runConfirm(){
+ $("confirmPanel").classList.add("hidden");
+ const cb=confirmCb;confirmCb=null;if(cb)cb();
+}
+function getTrophyState(){
+ try{const s=JSON.parse(localStorage.getItem("tw-trophies")||"null");if(s&&s.unlocked&&s.claimed)return s}catch(e){}
+ return{unlocked:{},claimed:{}};
+}
+function saveTrophyState(s){localStorage.setItem("tw-trophies",JSON.stringify(s))}
+function rewardText(rw){return Object.entries(rw).map(([k,v])=>"+"+v+" "+ICONS[k]).join(" ")}
+function checkTrophies(){
+ if(!game||game.cheated)return;
+ const st=getTrophyState();let changed=false;
+ for(const t of TROPHIES){
+  if(!st.unlocked[t.id]&&t.check(game)){
+   st.unlocked[t.id]=true;changed=true;
+   toast("🏆 Trophäe freigeschaltet: "+t.name+" – hol dir die Belohnung oben links!");
+  }
+ }
+ if(changed)saveTrophyState(st);
+}
+function updateTrophyBadge(){
+ const st=getTrophyState();
+ const n=TROPHIES.filter(t=>st.unlocked[t.id]&&!st.claimed[t.id]).length;
+ const b=$("trophyBadge");b.textContent=n;b.style.display=n?"inline-block":"none";
+ $("trophyBtn").classList.toggle("glow",n>0);
+}
+function claimTrophy(id){
+ const st=getTrophyState();const t=TROPHIES.find(x=>x.id===id);
+ if(!t||!st.unlocked[id]||st.claimed[id])return;
+ if(!game){toast("Starte ein Spiel, um die Belohnung abzuholen.");return}
+ for(const [res,amt] of Object.entries(t.reward))game[res]+=amt;game.dirty=true;
+ st.claimed[id]=true;saveTrophyState(st);
+ updateUI();updateTrophyBadge();renderTrophies();
+ toast("Belohnung erhalten: "+rewardText(t.reward));
+}
+function renderTrophies(){
+ const st=getTrophyState();
+ const n=TROPHIES.filter(t=>st.unlocked[t.id]).length;
+ let info=n+" von "+TROPHIES.length+" freigeschaltet";
+ if(game&&game.cheated)info+=" · In diesem Spiel wurden Cheats genutzt, deshalb gibt es keine neuen Trophäen.";
+ else if(!game)info+=" · Starte ein Spiel, um Belohnungen abzuholen.";
+ $("trophyInfo").textContent=info;
+ $("trophyList").innerHTML=TROPHIES.map(t=>{
+  const unlocked=!!st.unlocked[t.id],claimed=!!st.claimed[t.id];
+  let action;
+  if(!unlocked)action="🔒";
+  else if(claimed)action="✓ abgeholt";
+  else action=`<button onclick="claimTrophy('${t.id}')" ${game?"":"disabled"}>Abholen</button>`;
+  return `<div class="trophy ${unlocked?"":"locked"}"><div class="ico">${unlocked?t.icon:"❔"}</div><div class="info"><b>${t.name}</b><br><small>${t.desc}</small><br><small>Belohnung: ${rewardText(t.reward)}</small></div><div>${action}</div></div>`;
+ }).join("");
+}
+function openTrophies(){renderTrophies();$("trophyPanel").classList.remove("hidden")}
+function closeTrophies(){$("trophyPanel").classList.add("hidden")}
+// ===== Spielstände (4 Plätze) und Warnung beim Verlassen =====
+let slotMode="load",slotAfter=null,slotPaused=false;
+function slotKey(i){return "tw-slot-"+i}
+function getSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i))||"null")}catch(e){return null}}
+(function migrateOldSave(){
+ try{
+  const old=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");
+  if(old&&old.snapshot&&!getSlot(1)){
+   localStorage.setItem(slotKey(1),JSON.stringify({savedAt:old.savedAt||Date.now(),wave:old.snapshot.wave||0,difficulty:old.difficulty||"normal",snapshot:old.snapshot,selected:old.selected||null}));
+   localStorage.removeItem(SAVE_KEY);
+  }
+ }catch(e){}
+})();
+function openSlots(mode,after){
+ if(mode==="save"&&!game){toast("Starte zuerst ein Spiel.");return}
+ slotMode=mode;slotAfter=after||null;
+ if(game&&!game.paused){game.paused=true;slotPaused=true;$("pauseBtn").textContent="▶ Weiter"}else slotPaused=false;
+ renderSlots();$("slotPanel").classList.remove("hidden");
+}
+function closeSlots(){
+ $("slotPanel").classList.add("hidden");slotAfter=null;
+ if(game&&slotPaused){game.paused=false;$("pauseBtn").textContent="Ⅱ Pause"}
+ slotPaused=false;
+}
+function renderSlots(){
+ const names={cozy:"Gemütlich",normal:"Normal",hard:"Herausfordernd"};
+ $("slotInfo").textContent=slotMode==="save"?"Wähle einen Platz. Ein belegter Platz wird überschrieben.":"Wähle einen Spielstand zum Laden.";
+ $("slotList").innerHTML=[1,2,3,4].map(i=>{
+  const d=getSlot(i);
+  const info=d?d.wave+" Wellen · "+(names[d.difficulty]||"")+" · "+new Date(d.savedAt).toLocaleString("de-DE"):"Leer";
+  let btns="";
+  if(slotMode==="save"){if(game)btns=`<button onclick="slotAction(${i},'save')">${d?"Überschreiben":"Hier speichern"}</button>`}
+  else{
+   btns=`<button onclick="slotAction(${i},'load')" ${d?"":"disabled"}>Laden</button>`;
+   if(d)btns+=`<button onclick="slotAction(${i},'delete')">Löschen</button>`;
+  }
+  return `<div class="trophy ${d?"":"locked"}"><div class="ico">${d?"💾":"➕"}</div><div class="info"><b>Spielstand ${i}</b><br><small>${info}</small></div><div class="slotbtns">${btns}</div></div>`;
+ }).join("");
+}
+function writeSlot(i){
+ const selected=game.selected?{type:game.selected.type,x:game.selected.x,y:game.selected.y}:null;
+ game.dirty=false;game.slot=i;
+ const snapshot={...game,selected:null,paused:false};
+ try{
+  localStorage.setItem(slotKey(i),JSON.stringify({savedAt:Date.now(),wave:game.wave,difficulty,snapshot,selected}));
+  toast("Gespeichert in Spielstand "+i+" 💾");
+ }catch(err){game.dirty=true;toast("Speichern fehlgeschlagen – möglicherweise ist der Speicher voll.")}
+}
+function loadSlot(i){
+ const data=getSlot(i);
+ if(!data||!data.snapshot){toast("Dieser Spielstand ist leer.");return}
+ difficulty=data.difficulty||"normal";localStorage.setItem("tw-difficulty",difficulty);
+ closeSlots();
+ game=data.snapshot;game.paused=false;game.selected=null;game.dirty=false;game.slot=i;
+ if(data.selected)game.selected=[...(game.towers||[]),...(game.buildings||[])].find(o=>o.type===data.selected.type&&o.x===data.selected.x&&o.y===data.selected.y)||null;
+ $("menu").style.display="none";$("game").style.display="block";$("overlay").classList.add("hidden");
+ $("pauseBtn").textContent="Ⅱ Pause";$("speedBtn").textContent=(game.speed||1)+"×";
+ updateUI();draw();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+ toast("Spielstand "+i+" geladen! ☁️");
+}
+function slotAction(i,act){
+ if(act==="save"){
+  if(!game)return;
+  const doSave=()=>{writeSlot(i);const after=slotAfter;if(after){closeSlots();after()}else renderSlots()};
+  const d=getSlot(i);
+  if(d)showConfirm("Überschreiben?","Spielstand "+i+" wird ersetzt. Der alte Stand ist danach weg.","Überschreiben",doSave);
+  else doSave();
+ }else if(act==="load"){
+  loadSlot(i);
+ }else if(act==="delete"){
+  showConfirm("Löschen?","Spielstand "+i+" wird endgültig gelöscht.","Löschen",()=>{localStorage.removeItem(slotKey(i));renderSlots()});
+ }
+}
+function saveGame(){openSlots("save")}
+function loadGame(){openSlots("load")}
+function cancelLeave(){$("leavePanel").classList.add("hidden")}
+function leaveAndSave(){$("leavePanel").classList.add("hidden");openSlots("save",exitToMenu)}
+function backToMenu(){
+ if(game&&game.dirty){$("leavePanel").classList.remove("hidden");return}
+ exitToMenu();
+}
+window.addEventListener("beforeunload",e=>{if(game&&game.dirty){e.preventDefault();e.returnValue=""}});
+// ===== Bevölkerung: Glück, Geburten, Einzug, Wegzug =====
+const POP_BASE=4;
+const VCOL=["#8fc4f0","#f4a6c2","#a6e0a0","#ffd08a","#c7b3f0"];
+function houseKey(b){return b.x+","+b.y}
+function houseAt(key){return game.buildings.find(b=>b.type==="house"&&houseKey(b)===key)||null}
+function residents(key){return game.villagers.filter(v=>v.homeKey===key).length}
+function freeHouse(){return game.buildings.find(b=>b.type==="house"&&residents(houseKey(b))<b.level*2)||null}
+function popCap(){return POP_BASE+game.buildings.filter(b=>b.type==="house").reduce((n,b)=>n+b.level*2,0)}
+function avgHappy(){const vs=game.villagers;if(!vs.length)return 0;return vs.reduce((n,v)=>n+(v.happy===undefined?50:v.happy),0)/vs.length}
+function workFactor(){return .6+avgHappy()/100*.8}
+function moodEmoji(h){return h>=70?"😊":h>=35?"😐":"😢"}
+function plazaPoint(){const a=Math.random()*Math.PI*2,r=60+Math.random()*160;return{x:Math.max(30,Math.min(870,450+Math.cos(a)*r*1.25)),y:Math.max(30,Math.min(570,300+Math.sin(a)*r*.95))}}
+function doorPoint(b){return{x:b.x*CW+30,y:b.y*CH+52}}
+function newVillager(x,y,extra){return Object.assign({x,y,phase:Math.random()*6,color:VCOL[Math.floor(Math.random()*VCOL.length)],happy:60,age:60,child:false,homeKey:null,inside:false,emerge:0,idle:Math.random()*2,tx:x,ty:y,moving:false},extra||{})}
+function assignHomes(){
+ for(const v of game.villagers){
+  if(v.homeKey&&!houseAt(v.homeKey))v.homeKey=null;
+  if(!v.homeKey){const h=freeHouse();if(h)v.homeKey=houseKey(h)}
+ }
+}
+function happyTarget(v){
+ let t=50;const n=game.villagers.length,food=game.food;
+ if(food>0)t+=12;if(food>=n)t+=8;if(food===0)t-=25;
+ t+=v.homeKey?15:-15;
+ if(game.buildings.some(b=>b.type==="well"))t+=8;
+ if(game.buildings.some(b=>b.type==="farm"))t+=5;
+ if(n>popCap())t-=15;
+ if(game.lives<=5)t-=10;
+ if((game.flowerTimer||0)>0)t+=10;
+ return Math.max(0,Math.min(100,t));
+}
+function stepTo(v,x,y,step){const dx=x-v.x,dy=y-v.y,d=Math.hypot(dx,dy);if(d<=step){v.x=x;v.y=y;return true}v.x+=dx/d*step;v.y+=dy/d*step;return false}
+function updateVillagers(dt){
+ game.flowerTimer=Math.max(0,(game.flowerTimer||0)-dt);
+ for(const b of game.buildings)if(b.doorT>0)b.doorT=Math.max(0,b.doorT-dt);
+ assignHomes();
+ let grown=0;
+ for(const v of game.villagers){
+  if(v.age===undefined)v.age=60;if(v.happy===undefined)v.happy=50;if(v.inside===undefined)v.inside=false;
+  if(v.child===undefined)v.child=false;if(v.emerge===undefined)v.emerge=0;if(v.idle===undefined)v.idle=0;
+  if(v.homeKey===undefined)v.homeKey=null;if(v.moving===undefined)v.moving=false;
+  if(v.tx===undefined){const p=plazaPoint();v.tx=p.x;v.ty=p.y}
+  if(!v.color)v.color=VCOL[Math.floor(Math.random()*VCOL.length)];
+  v.age+=dt;v.emerge=Math.max(0,v.emerge-dt);
+  if(v.child&&v.age>=150){v.child=false;grown++}
+  v.happy+=(happyTarget(v)-v.happy)*Math.min(1,dt*.15);
+  const house=v.homeKey?houseAt(v.homeKey):null;
+  const spd=v.child?14:22;
+  if(v.inside){
+   if(!nightLike()&&house){
+    const d=doorPoint(house);
+    v.inside=false;v.x=d.x;v.y=d.y;v.emerge=.6;house.doorT=.6;v.idle=.5+Math.random()*2;v.tx=d.x;v.ty=d.y;
+   }else if(!house)v.inside=false;
+   continue;
+  }
+  let moving=false;
+  if(nightLike()&&house){
+   const d=doorPoint(house);
+   const arrived=stepTo(v,d.x,d.y,spd*1.2*dt);
+   moving=!arrived;
+   if(arrived){v.inside=true;house.doorT=.6}
+  }else if(v.idle>0){
+   v.idle-=dt;
+  }else{
+   moving=true;
+   if(stepTo(v,v.tx,v.ty,spd*dt)){v.idle=1+Math.random()*2.5;const p=plazaPoint();v.tx=p.x;v.ty=p.y}
+  }
+  v.moving=moving;v.phase+=dt*(moving?6:2);
+ }
+ if(grown)toast("🧒 Ein Kind ist erwachsen geworden!");
+}
+function populationTick(){
+ const old=game.villagers.filter(v=>(v.age||0)>=900&&Math.random()<.3);
+ if(old.length){old.forEach(v=>addGrave(v.x,v.y,"Bewohner"));game.villagers=game.villagers.filter(v=>!old.includes(v));toast("🪦 Ein Bewohner ist im hohen Alter verstorben.")}
+ assignHomes();
+ const cap=popCap();
+ // Geburten: Häuser mit zwei zufriedenen Erwachsenen
+ for(const b of game.buildings){
+  if(b.type!=="house")continue;
+  if(game.villagers.length>=cap)break;
+  const key=houseKey(b);
+  const adults=game.villagers.filter(v=>v.homeKey===key&&!v.child&&(v.age||0)>=60&&(v.happy||0)>=60);
+  if(adults.length>=2&&Math.random()<.5){
+   const d=doorPoint(b);
+   game.villagers.push(newVillager(d.x,d.y,{child:true,age:0,happy:75,homeKey:key,emerge:.6,idle:1}));
+   b.doorT=.6;toast("👶 Ein Baby ist geboren!");
+   break;
+  }
+ }
+ // Neue Bewohner ziehen ein
+ const h=freeHouse();
+ if(h&&game.food>=5&&game.villagers.length<cap&&avgHappy()>=55){
+  game.food-=5;
+  game.villagers.push(newVillager(870,300,{homeKey:houseKey(h)}));
+  toast("🏠 Ein neuer Bewohner ist eingezogen!");
+ }
+ // Unzufriedene Bewohner ziehen weg
+ const before=game.villagers.length;
+ game.villagers=game.villagers.filter(v=>!(v.happy<=8&&!v.child&&Math.random()<.4));
+ if(game.villagers.length<before)toast("Ein unzufriedener Bewohner ist weggezogen.");
+}
+function drawVillager(v){
+ if(v.inside)return;
+ if(!v.color)v.color=VCOL[Math.floor(Math.random()*VCOL.length)];
+ const em=v.emerge>0?1-v.emerge/.6:1;
+ const s=(v.child?.6:1)*(.4+.6*em);
+ const bob=Math.sin((v.phase||0)*3)*1.5*(v.moving?1:.3);
+ shadow(v.x+6,v.y+15,7*s);
+ ctx.save();ctx.translate(v.x+6,v.y+15);ctx.scale(s,s);
+ paintRR(-5,-8+bob,10,11,5,v.color,2);
+ ellipseOut(0,-14+bob,7,7,"#ffe0c2",2);
+ ctx.beginPath();ctx.arc(0,-14+bob,7.4,Math.PI,0);ctx.fillStyle="#7a5b44";ctx.fill();
+ face(0,-13+bob,.6);
+ ctx.font="13px sans-serif";ctx.textAlign="center";ctx.fillText(moodEmoji(v.happy===undefined?50:v.happy),0,-28+bob);ctx.textAlign="left";
+ ctx.restore();
+}
+// ===== Kampf-Effekte: Kanonenkugel, Einschlag, Mündungsfeuer =====
+function updateFx(dt){game.fx=(game.fx||[]).filter(f=>{f.t+=dt;return f.t<f.dur})}
+function drawFx(){
+ for(const f of (game.fx||[])){
+  const p=Math.min(1,f.t/f.dur);
+  if(f.type==="boom"){
+   ctx.save();ctx.globalAlpha=1-p;
+   ctx.beginPath();ctx.arc(f.x,f.y,8+34*p,0,Math.PI*2);ctx.lineWidth=2+5*(1-p);ctx.strokeStyle="#fff4c2";ctx.stroke();
+   for(let k=0;k<6;k++){const a=k*1.047+.3;dot(f.x+Math.cos(a)*(6+20*p),f.y+Math.sin(a)*(6+20*p)-p*16,4+5*(1-p),"rgba(150,138,122,.85)")}
+   if(p<.6){ctx.globalAlpha=1-p/.6;ctx.font="bold 14px 'Trebuchet MS', sans-serif";ctx.textAlign="center";ctx.fillStyle="#e0675c";ctx.fillText(f.kind==="mage"?"ZAP!":f.kind==="gun"?"PENG!":"BUMM!",f.x,f.y-20-p*14);ctx.textAlign="left"}
+   ctx.restore();
+  }else if(f.type==="flash"){
+   ctx.save();ctx.globalAlpha=1-p;dot(f.x,f.y,6+12*(1-p),"#fff3a6");dot(f.x,f.y,3.5,"#ffb347");ctx.restore();
+  }
+ }
+}
+
+// ===== Mini-Spiele =====
+const MINIGAMES={
+ lumber:{title:"🪓 Holz hacken",help:"Tippe die Stämme an, bevor sie verschwinden!",engine:"tap",icon:"🪵",res:"wood",per:2,time:15},
+ quarry:{title:"⛏️ Steine klopfen",help:"Tippe die Steine an!",engine:"tap",icon:"🪨",res:"stone",per:2,time:15},
+ farm:{title:"🥕 Ernte",help:"Sammle die Karotten!",engine:"tap",icon:"🥕",res:"food",per:2,time:15},
+ well:{title:"🪙 Münzen fischen",help:"Fang die Münzen!",engine:"tap",icon:"🪙",res:"gold",per:3,time:15},
+ house:{title:"🌸 Blumen pflücken",help:"Pflücke Blumen. Zufriedene Bewohner bringen dir mehr!",engine:"tap",icon:"🌸",res:"happy",per:1,time:15},
+ smith:{title:"⚒️ Hämmern",help:"Drücke, wenn der Zeiger im grünen Feld ist. 5 Runden.",engine:"timing",res:"gold",per:12},
+ cannon:{title:"🎯 Zielübung",help:"Tippe die Ziele an!",engine:"tap",icon:"🎯",res:"gold",per:2,time:15},
+ mage:{title:"✨ Zauberübung",help:"Tippe die Sterne an!",engine:"tap",icon:"✨",res:"gold",per:2,time:15},
+ wind:{title:"🍃 Windspiel",help:"Tippe die Blätter an!",engine:"tap",icon:"🍃",res:"gold",per:2,time:15},
+ lantern:{title:"🏮 Glühwürmchen",help:"Fang die Glühwürmchen, solange sie leuchten!",engine:"tap",icon:"✨",res:"gold",per:2,time:12}
+};
+let mg=null,mgRaf=0,mgLast=0,mgWasPaused=false;
+function playSelected(){
+ const o=game&&game.selected;
+ if(!o){toast("Wähle zuerst ein Bauwerk.");return}
+ startMinigame(o);
+}
+function startMinigame(b){
+ const cfg=MINIGAMES[b.type];
+ if(!cfg){toast("Für diesen Bau gibt es kein Mini-Spiel.");return}
+ const real=!!game;
+ if(real){
+  if(game.phase!=="day"&&!game.sandbox){toast("Mini-Spiele gibt es nur zwischen den Wellen.");return}
+  if(!game.sandbox&&(b.mgCool||0)>game.time){toast("Dieses Mini-Spiel ist noch nicht bereit.");return}
+  mgWasPaused=game.paused;game.paused=true;$("pauseBtn").textContent="▶ Weiter";
+ }
+ mg={b,cfg,standalone:!real,left:cfg.time||0,score:0,targets:[],pops:[],spawnT:.3,marker:0,dir:1,speed:.9,zone:.16+(b.level||1)*.02,round:0,rounds:5,state:"ready",status:""};
+ $("mgTitle").textContent=cfg.title;$("mgInfo").textContent=cfg.help;
+ $("mgAction").textContent="Start";$("mgAction").disabled=false;
+ $("mgPanel").classList.remove("hidden");
+ cancelAnimationFrame(mgRaf);mgLast=performance.now();mgRaf=requestAnimationFrame(mgLoop);
+}
+function mgLoop(now){
+ if(!mg)return;
+ const dt=Math.min(.05,(now-mgLast)/1000);mgLast=now;
+ if(mg.state==="run")mgUpdate(dt);
+ mgDraw();
+ mgRaf=requestAnimationFrame(mgLoop);
+}
+function mgUpdate(dt){
+ const m=mg;
+ if(m.cfg.engine==="tap"){
+  m.left-=dt;m.spawnT-=dt;
+  if(m.spawnT<=0&&m.left>0){m.spawnT=.45+Math.random()*.4;m.targets.push({x:30+Math.random()*300,y:40+Math.random()*160,r:22,life:1.3})}
+  for(const t of m.targets)t.life-=dt;
+  m.targets=m.targets.filter(t=>t.life>0);
+  m.pops=m.pops.filter(p=>(p.t+=dt)<.4);
+  if(m.left<=0)mgFinish();
+ }else{
+  m.marker+=m.dir*m.speed*dt;
+  if(m.marker>=1){m.marker=1;m.dir=-1}
+  if(m.marker<=0){m.marker=0;m.dir=1}
+  m.pops=m.pops.filter(p=>(p.t+=dt)<.4);
+ }
+}
+function mgPress(){
+ const m=mg;if(!m)return;
+ if(m.state==="done"){endMinigame();return}
+ if(m.state==="ready"){
+  m.state="run";
+  $("mgAction").disabled=m.cfg.engine==="tap";
+  $("mgAction").textContent=m.cfg.engine==="timing"?"Drücken!":"Läuft…";
+  return;
+ }
+ if(m.cfg.engine==="timing")mgTimingPress();
+}
+function mgCanvasPress(e){
+ const m=mg;if(!m||m.state!=="run")return;
+ if(m.cfg.engine==="timing"){mgTimingPress();return}
+ const c=$("mgCanvas"),r=c.getBoundingClientRect();
+ const mx=(e.clientX-r.left)/r.width*360,my=(e.clientY-r.top)/r.height*240;
+ const i=m.targets.findIndex(t=>Math.hypot(t.x-mx,t.y-my)<=t.r+8);
+ if(i>=0){const t=m.targets[i];m.targets.splice(i,1);m.score++;m.pops.push({x:t.x,y:t.y,t:0,text:"+1"})}
+}
+function mgTimingPress(){
+ const m=mg;if(!m||m.state!=="run")return;
+ const hit=Math.abs(m.marker-.5)<=m.zone/2;
+ m.round++;if(hit)m.score++;
+ m.pops.push({x:180,y:85,t:0,text:hit?"Perfekt!":"Daneben"});
+ m.status=hit?"Treffer!":"Daneben!";
+ m.speed+=.25;
+ if(m.round>=m.rounds)mgFinish();
+}
+function mgFinish(){
+ const m=mg;if(!m||m.state==="done")return;
+ m.state="done";
+ const b=m.b,c=m.cfg;if(m.standalone){m.status="Punkte: "+m.score;$("mgAction").disabled=false;$("mgAction").textContent="Schließen";return}
+ const amount=Math.round(m.score*c.per*b.level);
+ if(c.res==="happy"){
+  game.flowerTimer=(game.flowerTimer||0)+60+m.score*10;
+  m.status=m.score+" Blumen – die Bewohner freuen sich!";
+ }else{
+  game[c.res]+=amount;
+  m.status=m.score+" Punkte – Belohnung: +"+amount+" "+ICONS[c.res];
+ }
+ game.dirty=true;b.mgCool=game.time+60;
+ $("mgAction").disabled=false;$("mgAction").textContent="Schließen";
+ updateUI();
+}
+function endMinigame(){
+ if(!mg&&$("mgPanel").classList.contains("hidden"))return;
+ mg=null;cancelAnimationFrame(mgRaf);
+ $("mgPanel").classList.add("hidden");
+ if(game){game.paused=mgWasPaused;$("pauseBtn").textContent=game.paused?"▶ Weiter":"Ⅱ Pause"}
+ updateUI();
+}
+function mgDraw(){
+ const m=mg;if(!m)return;
+ const g=$("mgCanvas").getContext("2d");
+ g.setTransform(1,0,0,1,0,0);
+ const bg=g.createLinearGradient(0,0,0,240);bg.addColorStop(0,"#bfe8ff");bg.addColorStop(1,"#e6f8e0");
+ g.fillStyle=bg;g.fillRect(0,0,360,240);
+ g.font="bold 14px 'Trebuchet MS', sans-serif";g.textAlign="left";g.fillStyle="#4a3b2f";
+ if(m.cfg.engine==="tap"){
+  g.fillStyle="#fff";g.fillRect(20,8,320,10);
+  g.fillStyle="#7bd17a";g.fillRect(20,8,320*Math.max(0,m.left/m.cfg.time),10);
+  for(const t of m.targets){
+   g.globalAlpha=Math.min(1,t.life/.4);
+   g.beginPath();g.arc(t.x,t.y,t.r,0,Math.PI*2);g.fillStyle="#fff";g.fill();
+   g.lineWidth=2;g.strokeStyle="#5b4534";g.stroke();
+   g.font="22px sans-serif";g.textAlign="center";g.fillText(m.cfg.icon,t.x,t.y+8);
+   g.globalAlpha=1;
+  }
+  g.font="bold 14px 'Trebuchet MS', sans-serif";g.textAlign="left";g.fillStyle="#4a3b2f";
+  g.fillText("Punkte: "+m.score,20,232);
+ }else{
+  g.fillStyle="#fff";g.fillRect(30,100,300,40);
+  const zw=m.zone*300;
+  g.fillStyle="rgba(120,210,120,.9)";g.fillRect(180-zw/2,100,zw,40);
+  g.strokeStyle="#5b4534";g.lineWidth=3;g.strokeRect(30,100,300,40);
+  const x=30+m.marker*300;
+  g.beginPath();g.arc(x,120,9,0,Math.PI*2);g.fillStyle="#e0675c";g.fill();g.lineWidth=2;g.stroke();
+  g.fillStyle="#4a3b2f";g.textAlign="left";g.fillText("Punkte: "+m.score,20,232);
+  g.textAlign="right";g.fillText("Runde "+Math.min(m.round+1,m.rounds)+"/"+m.rounds,340,232);
+ }
+ g.font="bold 15px 'Trebuchet MS', sans-serif";
+ for(const p of m.pops){
+  g.globalAlpha=Math.max(0,1-p.t/.4);g.textAlign="center";g.fillStyle="#e0675c";
+  g.fillText(p.text,p.x,p.y-p.t*40);g.globalAlpha=1;
+ }
+ if(m.state==="ready"){g.textAlign="center";g.fillStyle="#4a3b2f";g.fillText("Drücke Start!",180,130)}
+ $("mgStatus").textContent=m.status;
+}
+$("mgCanvas").addEventListener("pointerdown",mgCanvasPress);
+// ===== Gerät einstellen (Handy / PC / iPad / Tablet) =====
+function setDevice(d){settings.device=d;saveSettings();applyDevice();showSub("settings")}
+function applyDevice(){document.body.dataset.dev=settings.device||"pc"}
+
+// ===== Gräber, Geister, Nachtwachen und Tod =====
+function addGrave(x,y,name){game.graves=game.graves||[];game.graves.push({x:Math.floor(x/CW)*CW+30,y:Math.floor(y/CH)*CH+36,name,t:0})}
+function updateGuards(dt){
+ if(game.phase!=="night")return;
+ game.fx=game.fx||[];
+ for(const b of game.buildings){
+  if(b.type!=="guard")continue;
+  b.cool=Math.max(0,(b.cool||0)-dt);b.recoil=Math.max(0,(b.recoil||0)-dt*4);
+  const cx=b.x*CW+30,cy=b.y*CH+30;
+  let best=null,bd=170;
+  for(const e of game.enemies){const d=Math.hypot(e.x-cx,e.y-cy);if(d<bd){bd=d;best=e}}
+  if(!best)continue;
+  b.aim=Math.atan2(best.y-cy,best.x-cx);
+  if(b.cool<=0){
+   b.cool=1.1;b.recoil=1;
+   game.shots.push({x:cx,y:cy,target:best,damage:14*b.level,kind:"gun",t:0});
+   game.fx.push({type:"flash",x:cx+Math.cos(b.aim)*20,y:cy+Math.sin(b.aim)*20,dur:.12,t:0});
+  }
+ }
+}
+function updateDeaths(dt){
+ if(game.phase!=="night")return;
+ game.graves=game.graves||[];
+ const deadB=[],deadV=[];
+ for(const e of game.enemies){
+  for(const b of game.buildings){
+   if(b.type!=="guard")continue;
+   if(Math.hypot(e.x-(b.x*CW+30),e.y-(b.y*CH+30))<26){
+    b.hp=(b.hp===undefined?100:b.hp)-25*dt;
+    if(b.hp<=0&&!deadB.includes(b))deadB.push(b);
+   }
+  }
+  for(const v of game.villagers){
+   if(v.inside||deadV.includes(v))continue;
+   if(Math.hypot(e.x-v.x,e.y-v.y)<18&&Math.random()<dt*1.5)deadV.push(v);
+  }
+ }
+ for(const b of deadB){
+  game.buildings=game.buildings.filter(x=>x!==b);
+  if(game.selected===b)game.selected=null;
+  addGrave(b.x*CW+30,b.y*CH+30,"Nachtwache");toast("🪦 Eine Nachtwache ist gefallen.");
+ }
+ if(deadV.length){
+  game.villagers=game.villagers.filter(v=>!deadV.includes(v));
+  deadV.forEach(v=>addGrave(v.x,v.y,"Bewohner"));
+  toast("🪦 "+deadV.length+" Bewohner wurde(n) von Wolkenwesen getroffen.");
+ }
+}
+
+// (Gräber werden unten neu gezeichnet)
+// ===== Cheat-Modus (Sandbox): alles ist erlaubt =====
+function startSandbox(){
+ startGame();
+ Object.assign(game,{sandbox:true,cheated:true,gold:99999,wood:9999,stone:9999,food:9999,lives:999});
+ updateUI();toast("🧪 Sandbox: Alles ist erlaubt! Keine Trophäen in diesem Modus.");
+}
+
+// ===== Designer, Designs und Codes =====
+const DSG_TIPS={0:"Radierer: Ziehe mit der Maus über die Felder, um sie zu leeren.",1:"Blume: Ziehe mit gedrückter Maustaste, um Blumen zu malen.",2:"Baum: Klicke oder ziehe, um Bäume zu setzen.",3:"Stein: Setze Felsen auf die Wiese.",4:"Wasser: Malt kleine Teiche.",5:"Weg: Wird in der Vorschau gezeigt, im Spiel aber nicht übernommen."};
+let dsg={id:null,name:"Mein Design",tiles:new Array(COLS*ROWS).fill(0),tool:1,painting:false};
+let activeTiles=null;
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function withCtx(c,fn){const old=ctx;ctx=c;try{fn()}finally{ctx=old}}
+function drawDecor(t,px,py){
+ if(t===1){[[12,14,"#fff7b0"],[40,24,"#ffd6e4"],[26,46,"#ffffff"]].forEach(([fx,fy,c])=>{dot(px+fx,py+fy,4,c);dot(px+fx,py+fy,1.5,"#f5b041")})}
+ else if(t===2)drawTree(px,py);
+ else if(t===3)ellipseOut(px+30,py+38,18,12,"#b8b2a6",2);
+ else if(t===4)paintRR(px+6,py+8,48,40,16,"#8fd6f2",2);
+ else if(t===5){ctx.fillStyle=ACC.path;ctx.fillRect(px,py+18,CW,24)}
+}
+function drawDesign(){
+ if(!activeTiles)return;
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const t=activeTiles[y*COLS+x];if(t&&t!==5)drawDecor(t,x*CW,y*CH)}
+}
+function getDesigns(){try{return JSON.parse(localStorage.getItem("tw-designs")||"[]")}catch(e){return[]}}
+function setDesigns(l){localStorage.setItem("tw-designs",JSON.stringify(l))}
+function refreshActiveDesign(){const id=localStorage.getItem("tw-activeDesign");const d=getDesigns().find(x=>String(x.id)===id);activeTiles=d?d.tiles:null}
+function encodeDesign(d){return "TW1-"+btoa(unescape(encodeURIComponent(JSON.stringify({n:d.name,t:d.tiles.join("")}))))}
+function decodeDesign(code){
+ code=(code||"").trim();
+ if(!code.startsWith("TW1-"))throw new Error("format");
+ const o=JSON.parse(decodeURIComponent(escape(atob(code.slice(4)))));
+ const tiles=String(o.t).split("").map(Number);
+ if(tiles.length!==COLS*ROWS||tiles.some(n=>isNaN(n)||n<0||n>5))throw new Error("tiles");
+ return{name:String(o.n||"Import").slice(0,40),tiles};
+}
+function dsgNewData(){dsg={id:null,name:"Mein Design",tiles:new Array(COLS*ROWS).fill(0),tool:dsg.tool||1,painting:false}}
+function openDesigner(d){
+ const fromGame=!!game;
+ designerFromGame=fromGame;
+ if(fromGame){designerWasPaused=game.paused;game.paused=true;$("pauseBtn").textContent="▶ Weiter";$("game").style.display="none"}
+ else $("menu").style.display="none";
+ if(d){dsg={id:d.id,name:d.name,tiles:[...d.tiles],tool:dsg.tool||1,painting:false}}else dsgNewData();
+ $("dsgName").value=dsg.name;$("dsgCode").classList.add("hidden");
+ $("dsgBack").textContent=fromGame?"▶ Zurück zum Spiel":"⌂ Menü";
+ $("designer").style.display="block";
+ dsgTool(dsg.tool);dsgDraw();
+}
+function closeDesigner(){
+ $("designer").style.display="none";
+ if(designerFromGame&&game){
+  $("game").style.display="block";game.paused=designerWasPaused;
+  $("pauseBtn").textContent=game.paused?"▶ Weiter":"Ⅱ Pause";
+ }else $("menu").style.display="flex";
+}
+function dsgDraw(){
+ withCtx($("dsgCanvas").getContext("2d"),()=>{
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){ctx.fillStyle=(x+y)%2?ACC.grassA:ACC.grassB;ctx.fillRect(x*CW,y*CH,CW,CH)}
+  if(dsg.ref){ctx.globalAlpha=.35;ctx.drawImage(dsg.ref,0,0,W,H);ctx.globalAlpha=1}
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const t=dsg.tiles[y*COLS+x];if(t)drawDecor(t,x*CW,y*CH)}
+  ctx.strokeStyle="rgba(90,130,70,.35)";ctx.lineWidth=1;
+  for(let x=0;x<=COLS;x++){ctx.beginPath();ctx.moveTo(x*CW,0);ctx.lineTo(x*CW,H);ctx.stroke()}
+  for(let y=0;y<=ROWS;y++){ctx.beginPath();ctx.moveTo(0,y*CH);ctx.lineTo(W,y*CH);ctx.stroke()}
+ });
+}
+$("dsgCanvas").addEventListener("pointerdown",e=>{dsg.painting=true;dsgPaint(e)});
+$("dsgCanvas").addEventListener("pointermove",e=>{if(dsg.painting)dsgPaint(e)});
+window.addEventListener("pointerup",()=>{dsg.painting=false});
+function dsgSave(){
+ const name=$("dsgName").value.trim()||"Design";
+ dsg.name=name;
+ const lib=getDesigns();
+ const d=dsg.id!==null?lib.find(x=>x.id===dsg.id):null;
+ if(d){d.name=name;d.tiles=[...dsg.tiles]}
+ else{dsg.id=Date.now();lib.push({id:dsg.id,name,tiles:[...dsg.tiles]})}
+ setDesigns(lib);
+ if(designerFromGame)localStorage.setItem("tw-activeDesign",String(dsg.id));
+ refreshActiveDesign();
+ toast(d?"Design aktualisiert! 💾":"Design gespeichert! 💾");
+}
+function dsgNew(){dsgNewData();$("dsgName").value=dsg.name;$("dsgCode").classList.add("hidden");dsgDraw()}
+function dsgShowCode(){
+ const t=$("dsgCode");t.value=encodeDesign({name:$("dsgName").value.trim()||"Design",tiles:dsg.tiles});
+ t.classList.remove("hidden");t.select();
+}
+function openDesigns(){renderDesigns();$("designsCode").classList.add("hidden");$("designsPanel").classList.remove("hidden")}
+function closeDesigns(){$("designsPanel").classList.add("hidden")}
+function renderDesigns(){
+ const lib=getDesigns();
+ const active=String(localStorage.getItem("tw-activeDesign"));
+ $("designsList").innerHTML=lib.length?lib.map(d=>`<div class="trophy"><div class="ico">🖼️</div><div class="info"><b>${esc(d.name)}</b>${active===String(d.id)?" · ✓ aktiv":""}</div><div class="slotbtns"><button onclick="editDesign(${d.id})">Bearbeiten</button><button onclick="useDesign(${d.id})">Im Spiel nutzen</button><button onclick="showDesignCode(${d.id})">Code</button><button onclick="downloadDesign(${d.id})">Datei</button><button onclick="delDesign(${d.id})">Löschen</button></div></div>`).join(""):'<p class="small">Noch keine Designs. Male im Designer ein neues Design!</p>';
+}
+function editDesign(id){const d=getDesigns().find(x=>x.id===id);if(!d)return;closeDesigns();openDesigner(d)}
+function useDesign(id){localStorage.setItem("tw-activeDesign",String(id));refreshActiveDesign();renderDesigns();toast("Design wird im Spiel verwendet 🖼️")}
+function delDesign(id){
+ showConfirm("Löschen?","Dieses Design wird endgültig gelöscht.","Löschen",()=>{
+  setDesigns(getDesigns().filter(x=>x.id!==id));
+  if(String(localStorage.getItem("tw-activeDesign"))===String(id))localStorage.removeItem("tw-activeDesign");
+  refreshActiveDesign();renderDesigns();
+ });
+}
+function showDesignCode(id){const d=getDesigns().find(x=>x.id===id);if(!d)return;const t=$("designsCode");t.value=encodeDesign(d);t.classList.remove("hidden");t.select()}
+function importDesign(){
+ try{
+  const d=decodeDesign($("designsImport").value);
+  const lib=getDesigns();lib.push({id:Date.now(),name:d.name,tiles:d.tiles});setDesigns(lib);
+  $("designsImport").value="";renderDesigns();toast("Design heruntergeladen! 🎉");
+ }catch(e){toast("Dieser Code ist ungültig.")}
+}
+
+// ===== Minispiel-Menü (einzeln spielen) =====
+function openMgMenu(){
+ $("mgMenuList").innerHTML=Object.entries(MINIGAMES).map(([k,c])=>{
+  const sp=c.title.indexOf(" ");
+  return `<div class="trophy"><div class="ico">${c.title.slice(0,sp)}</div><div class="info"><b>${c.title.slice(sp+1)}</b><br><small>${c.help}</small></div><div><button onclick="startStandalone('${k}')">Spielen</button></div></div>`;
+ }).join("");
+ $("mgMenu").classList.remove("hidden");
+}
+function closeMgMenu(){$("mgMenu").classList.add("hidden")}
+function startStandalone(k){startMinigame({type:k,level:1,mgCool:0})}
+
+// Start: Gerät und aktives Design übernehmen
+refreshActiveDesign();
+applyDevice();
+// ===== Automatische Tage und Nächte (ohne Monster) =====
+const CYCLE_T={day:180,dusk:120,night:120};
+function toggleAuto(v){settings.autoCycle=v;saveSettings()}
+function darknessNow(){
+ if(game.phase==="night")return 1;
+ if(!settings.autoCycle)return 0;
+ if(game.cycle==="night")return 1;
+ if(game.cycle==="dusk")return Math.max(0,Math.min(1,1-(game.cycleT||0)/CYCLE_T.dusk));
+ return 0;
+}
+function nightLike(){return darknessNow()>=.5}
+function updateCycle(dt){
+ if(!settings.autoCycle||game.phase!=="day")return;
+ game.cycle=game.cycle||"day";
+ game.cycleT=(game.cycleT===undefined?CYCLE_T.day:game.cycleT)-dt;
+ if(game.cycleT<=0){
+  if(game.cycle==="day"){game.cycle="dusk";game.cycleT=CYCLE_T.dusk;toast("🌇 Die Sonne geht langsam unter.")}
+  else if(game.cycle==="dusk"){game.cycle="night";game.cycleT=CYCLE_T.night;toast("🌙 Gute Nacht! Die Bewohner schlafen.")}
+  else{game.cycle="day";game.cycleT=CYCLE_T.day;toast("☀️ Ein neuer Tag beginnt!")}
+ }
+}
+// Freundliche Geister (Animal-Crossing-Stil)
+function drawGraves(night){
+ for(const g of (game.graves||[])){
+  shadow(g.x,g.y+14,12);
+  paintRR(g.x-12,g.y-20,24,30,11,"#f3e9d8",2);
+  dot(g.x,g.y-22,4,"#ffd6e4");dot(g.x,g.y-22,1.6,"#f5b041");
+  ctx.font="11px sans-serif";ctx.textAlign="center";ctx.fillStyle="#5b4534";ctx.fillText(g.name,g.x,g.y+27);ctx.textAlign="left";
+  if(night){
+   const gx=g.x+Math.cos(game.time*.6+g.x)*10;
+   const gy=g.y-44+Math.sin(game.time*1.4+g.x*.1)*5;
+   ctx.save();ctx.globalAlpha=.88;
+   ctx.beginPath();ctx.arc(gx,gy,12,Math.PI,0);ctx.lineTo(gx+12,gy+12);
+   ctx.quadraticCurveTo(gx+6,gy+18,gx,gy+12);ctx.quadraticCurveTo(gx-6,gy+18,gx-12,gy+12);ctx.closePath();
+   ctx.fillStyle="#f7f4ff";ctx.fill();ctx.strokeStyle="#c9b8e8";ctx.lineWidth=1.5;ctx.stroke();
+   dot(gx-4,gy-1,1.8,"#5b4534");dot(gx+4,gy-1,1.8,"#5b4534");
+   dot(gx-7,gy+3,2.2,"rgba(246,166,178,.7)");dot(gx+7,gy+3,2.2,"rgba(246,166,178,.7)");
+   ctx.beginPath();ctx.arc(gx,gy+3,2.5,.2,Math.PI-.2);ctx.strokeStyle="#5b4534";ctx.lineWidth=1.2;ctx.stroke();
+   dot(gx+16,gy-10+Math.sin(game.time*3)*2,2,"#fff3a6");
+   ctx.restore();
+  }
+ }
+}
+// ===== Designer während des Spiels und Foto-Import =====
+let designerFromGame=false,designerWasPaused=false;
+function importPhoto(input){
+ const f=input.files&&input.files[0];if(!f)return;
+ const rd=new FileReader();
+ rd.onload=()=>{
+  const img=new Image();
+  img.onload=()=>{dsg.ref=img;dsg.tiles=photoToTiles(img);dsgDraw();toast("Foto eingefügt! Du kannst nachmalen oder speichern. 📷")};
+  img.onerror=()=>toast("Dieses Bild konnte nicht gelesen werden.");
+  img.src=rd.result;
+ };
+ rd.readAsDataURL(f);
+ input.value="";
+}
+function photoToTiles(img){
+ const c=document.createElement("canvas");c.width=COLS*10;c.height=ROWS*10;
+ const g=c.getContext("2d");
+ const ir=img.width/img.height,cr=c.width/c.height;
+ let sw=img.width,sh=img.height,sx=0,sy=0;
+ if(ir>cr){sw=img.height*cr;sx=(img.width-sw)/2}else{sh=img.width/cr;sy=(img.height-sh)/2}
+ g.drawImage(img,sx,sy,sw,sh,0,0,c.width,c.height);
+ const data=g.getImageData(0,0,c.width,c.height).data;
+ const tiles=new Array(COLS*ROWS).fill(0);
+ for(let ty=0;ty<ROWS;ty++)for(let tx=0;tx<COLS;tx++){
+  let r=0,gg=0,b=0,n=0;
+  for(let y=0;y<10;y++)for(let x=0;x<10;x++){const i=((ty*10+y)*c.width+(tx*10+x))*4;r+=data[i];gg+=data[i+1];b+=data[i+2];n++}
+  tiles[ty*COLS+tx]=classifyColor(r/n,gg/n,b/n);
+ }
+ return tiles;
+}
+function classifyColor(r,g,b){
+ const lum=(r+g+b)/3;
+ if(b>r+25&&b>g+5)return 4;                       // Wasser
+ if(r>205&&g>170&&b<170)return 1;                 // Blumen (gelb)
+ if(r>205&&g<170&&b>120)return 1;                 // Blumen (rosa)
+ if(g>r+10&&g>b+10)return lum<110?2:0;            // dunkles Grün = Baum, helles Grün = Gras
+ if(r>g+15&&g>b&&lum<170)return 5;                // Braun = Weg
+ if(Math.abs(r-g)<25&&Math.abs(g-b)<25&&lum>80&&lum<215)return 3; // Grau = Stein
+ return 0;
+}
+// ===== Entwickler-Modus (nur für freigegebene IP-Adressen) =====
+// Freigegebene Geräte als SHA-256-Hash (nicht als Klartext-IP). Anleitung im Chat.
+const DEV_SALT="turmwaechter-dev-2026:";
+// Liste aller erlaubten Schlüssel-Hashes (der Schlüssel-Generator trägt neue hier ein)
+const DEV_KEY_HASHES=["d515a11a7cee205006230b823730616e656e7115b529bbc1147d02844fe33ce3"];
+async function sha256Hex(text){const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("")}
+function isDevUnlocked(){return DEV_KEY_HASHES.includes(localStorage.getItem("tw-dev-ok"))}
+function openDevMenu(){
+ if(isDevUnlocked()){openDev();return}
+ $("keyStatus").textContent=DEV_KEY_HASHES.length===0?"In der Spieldatei ist noch kein Hash eingetragen.":"";
+ $("keyPanel").classList.remove("hidden");
+}
+function closeKey(){$("keyPanel").classList.add("hidden")}
+function lockDev(){localStorage.removeItem("tw-dev-ok");closeDev();toast("Entwickler-Modus abgemeldet.")}
+async function applyKey(text){
+ if(!String(text).trim()){$("keyStatus").textContent="Bitte den Schlüssel einfügen.";return}
+ if(DEV_KEY_HASHES.length===0){
+  $("keyStatus").textContent="In der Spieldatei fehlt noch der Hash. Trage ihn bei DEIN_KEY_HASH_HIER ein.";return;
+ }
+ try{
+  const h=await sha256Hex(String(text).trim().toLowerCase());
+  if(DEV_KEY_HASHES.includes(h)){
+   localStorage.setItem("tw-dev-ok",h);refreshDevButtons();closeKey();openDev();
+   toast("Entwickler-Modus freigeschaltet 🛠️");
+  }else{
+   $("keyStatus").textContent="Dieser Schlüssel passt nicht. Der Hash dieses Schlüssels ist: "+h+". Vergleiche ihn mit dem Eintrag in der Spieldatei (DEIN_KEY_HASH_HIER).";
+  }
+ }catch(e){$("keyStatus").textContent="Der Schlüssel konnte nicht geprüft werden."}
+}
+function checkKeyInput(){applyKey($("keyInput").value)}
+function unlockDev(input){
+ const f=input.files&&input.files[0];input.value="";
+ if(!f)return;
+ const rd=new FileReader();
+ rd.onload=()=>applyKey(rd.result);
+ rd.readAsText(f);
+}
+function openDev(){
+ $("devPanel").classList.remove("hidden");
+}
+function closeDev(){$("devPanel").classList.add("hidden")}
+function devAction(a){
+ const needGame=["res","lives","skip","happy","villager"].includes(a);
+ if(needGame&&!game){toast("Starte zuerst ein Spiel, dann kann der Entwickler-Modus wirken.");return}
+ if(a==="res"){game.gold+=10000;game.wood+=10000;game.stone+=10000;game.food+=10000;game.dirty=true;updateUI();toast("Ressourcen +10000")}
+ else if(a==="lives"){game.lives=99;updateUI();toast("Leben auf 99")}
+ else if(a==="skip"){
+  if(game.phase!=="night"){toast("Eine Welle läuft gerade nicht.");return}
+  game.enemies=[];game.spawn=[];finishWave();toast("Welle übersprungen")
+ }
+ else if(a==="happy"){game.villagers.forEach(v=>v.happy=100);game.flowerTimer=600;toast("Alle Bewohner glücklich")}
+ else if(a==="villager"){if(game.villagers.length>=40){toast("Maximal 40 Bewohner");return}game.villagers.push(newVillager(450,300));toast("Bewohner hinzugefügt")}
+ else if(a==="trophies"){
+  const st=getTrophyState();
+  TROPHIES.forEach(t=>st.unlocked[t.id]=true);
+  saveTrophyState(st);updateTrophyBadge();toast("Alle Trophäen freigeschaltet");
+ }
+}
+
+// ===== Developer Editor: eigene Skripte und Welten bearbeiten =====
+let devHook=null,devWorldSlot=null;
+function openDevEditor(){
+ if(!isDevUnlocked()){toast("Zuerst den Developer Modus freischalten.");return}
+ $("devCode").value=localStorage.getItem("tw-dev-script")||"// Beispiele:\n// game.gold += 100;\n// toast('Hallo Entwickler!');\n";
+ renderWorldChoices();
+ $("devWorld").value="";devWorldSlot=null;
+ $("devEditorPanel").classList.remove("hidden");
+}
+function closeDevEditor(){$("devEditorPanel").classList.add("hidden")}
+function compileDev(code){return new Function("game","toast","updateUI","TROPHIES","dt",code)}
+function devRun(){
+ const code=$("devCode").value;
+ localStorage.setItem("tw-dev-script",code);
+ try{compileDev(code)(game,toast,updateUI,TROPHIES,0);if(game)updateUI();toast("Skript ausgeführt ✅")}
+ catch(e){toast("Fehler im Skript: "+e.message)}
+}
+function devHookOn(){
+ const code=$("devCode").value;
+ localStorage.setItem("tw-dev-script",code);
+ try{devHook=compileDev(code);toast("Hook aktiv: läuft bei jedem Spielschritt")}
+ catch(e){toast("Fehler im Skript: "+e.message)}
+}
+function devHookOff(){devHook=null;toast("Hook ausgeschaltet")}
+function runDevHook(dt){
+ if(!game)return;
+ try{devHook(game,toast,updateUI,TROPHIES,dt)}
+ catch(e){devHook=null;toast("Hook gestoppt: "+e.message)}
+}
+function renderWorldChoices(){
+ $("devWorldBtns").innerHTML=[1,2,3,4].map(i=>`<button onclick="devLoadWorld(${i})">Welt ${i}${getSlot(i)?"":" (leer)"}</button>`).join("")+`<button onclick="devLoadCurrent()">Aktuelle Welt</button>`;
+}
+function devLoadWorld(i){
+ const d=getSlot(i);
+ devWorldSlot=i;
+ if(!d||!d.snapshot){$("devWorld").value="{}";toast("Welt "+i+" ist leer – du kannst sie hier neu anlegen.");return}
+ $("devWorld").value=JSON.stringify(d.snapshot,null,1);
+}
+function devLoadCurrent(){
+ if(!game){toast("Kein laufendes Spiel.");return}
+ devWorldSlot="current";
+ $("devWorld").value=JSON.stringify({...game,selected:null},null,1);
+}
+function devSaveWorld(){
+ let obj;
+ try{obj=JSON.parse($("devWorld").value)}catch(e){toast("Die Welt ist kein gültiges JSON: "+e.message);return}
+ if(!obj||typeof obj!=="object"){toast("Die Welt muss ein Objekt sein.");return}
+ if(devWorldSlot==="current"){
+  if(!game){toast("Kein laufendes Spiel.");return}
+  Object.keys(game).forEach(k=>delete game[k]);
+  Object.assign(game,obj);updateUI();toast("Aktuelle Welt geändert ✅");return;
+ }
+ if(!devWorldSlot){toast("Wähle zuerst eine Welt.");return}
+ const d=getSlot(devWorldSlot)||{savedAt:Date.now(),difficulty:"normal",selected:null};
+ d.snapshot=obj;d.wave=obj.wave||0;d.savedAt=Date.now();
+ localStorage.setItem(slotKey(devWorldSlot),JSON.stringify(d));
+ renderWorldChoices();toast("Welt "+devWorldSlot+" gespeichert ✅");
+}
+// ===== Spielfeldgröße =====
+function setFieldScale(v){settings.fieldScale=+v;saveSettings();applyFieldScale();const e=$("fsv");if(e)e.textContent=v}
+function applyFieldScale(){document.documentElement.style.setProperty("--fs",String((settings.fieldScale||100)/100))}
+
+// ===== Developer: Sichtbarkeit und Aufräumen =====
+function refreshDevButtons(){$("devGameBtn").classList.toggle("hidden",!isDevUnlocked())}
+function devClear(what){
+ if(!game){toast("Starte zuerst ein Spiel.");return}
+ if(what==="villagers")game.villagers=[];
+ else if(what==="enemies"){game.enemies=[];game.spawn=[];game.shots=[]}
+ else if(what==="graves")game.graves=[];
+ else if(what==="buildings"){game.buildings=[];game.towers=[];game.selected=null}
+ else if(what==="decor")activeTiles=null;
+ else if(what==="all"){game.villagers=[];game.enemies=[];game.spawn=[];game.shots=[];game.graves=[];game.buildings=[];game.towers=[];game.selected=null;activeTiles=null}
+ game.dirty=true;updateUI();toast("Erledigt ✅");
+}
+
+// ===== Level-Editor und Level-Bibliothek (für alle) =====
+const LEVEL_PREFIX="TW-L1-";
+let levelFilter="all",levelEditId=null;
+function encodeLevel(d){return LEVEL_PREFIX+btoa(unescape(encodeURIComponent(JSON.stringify(d))))}
+function parseLevelCode(code){
+ code=(code||"").trim();
+ if(!code.startsWith(LEVEL_PREFIX))throw new Error("Das ist kein Level-Code.");
+ const o=JSON.parse(decodeURIComponent(escape(atob(code.slice(LEVEL_PREFIX.length)))));
+ const okNums=["g","w","s","f","l"].every(k=>Number.isFinite(o[k])&&o[k]>=0&&o[k]<=1000000);
+ if(!okNums||!difficulties[o.d]||typeof o.n!=="string")throw new Error("Die Level-Daten sind ungültig.");
+ let t=null;
+ if(o.t!==undefined&&o.t!==null){
+  if(typeof o.t!=="string"||o.t.length!==COLS*ROWS||!/^[0-5]+$/.test(o.t))throw new Error("Das Design im Level ist ungültig.");
+  t=o.t;
+ }
+ return{n:o.n.slice(0,40),g:o.g,w:o.w,s:o.s,f:o.f,l:o.l,d:o.d,t};
+}
+function getLevels(){try{return JSON.parse(localStorage.getItem("tw-levels")||"[]")}catch(e){return[]}}
+function setLevels(l){localStorage.setItem("tw-levels",JSON.stringify(l))}
+function downloadText(name,text){
+ const blob=new Blob([text],{type:"text/plain"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+ document.body.appendChild(a);a.click();a.remove();
+}
+function startLevel(d){
+ difficulty=d.d;localStorage.setItem("tw-difficulty",difficulty);
+ startGame();
+ Object.assign(game,{gold:d.g,wood:d.w,stone:d.s,food:d.f,lives:d.l,level:d.n});
+ if(d.t)activeTiles=d.t.split("").map(Number);
+ updateUI();toast("Level: "+d.n+" 🗺️");
+}
+
+// Editor
+function openLevelEditor(id){
+ const entry=id?getLevels().find(x=>x.id===id):null;
+ if(entry&&!entry.owner){toast("Du kannst nur deine eigenen Level bearbeiten.");return}
+ levelEditId=entry?entry.id:null;
+ const d=entry?entry.data:{n:"Mein Level",g:100,w:20,s:20,f:15,l:20,d:"normal"};
+ $("lvlName").value=d.n;$("lvlGold").value=d.g;$("lvlWood").value=d.w;$("lvlStone").value=d.s;$("lvlFood").value=d.f;$("lvlLives").value=d.l;$("lvlDiff").value=d.d;
+ $("lvlCode").value="";
+ $("lvlHint").textContent=activeTiles?"Das aktive Design wird in das Level übernommen.":"Kein Design aktiv. Das Level startet mit einem leeren Feld.";
+ $("levelEditorPanel").classList.remove("hidden");
+}
+function closeLevelEditor(){$("levelEditorPanel").classList.add("hidden")}
+function levelFromForm(){
+ const num=id=>Math.max(0,Math.min(1000000,Math.floor(+$(id).value||0)));
+ const prev=levelEditId?getLevels().find(x=>x.id===levelEditId):null;
+ return{n:($("lvlName").value.trim()||"Mein Level").slice(0,40),g:num("lvlGold"),w:num("lvlWood"),s:num("lvlStone"),f:num("lvlFood"),l:Math.max(1,num("lvlLives")),d:$("lvlDiff").value,t:activeTiles?activeTiles.join(""):(prev?prev.data.t:null)};
+}
+function saveLevelFromEditor(){
+ const d=levelFromForm();const lib=getLevels();
+ const mine=levelEditId?lib.find(x=>x.id===levelEditId&&x.owner):null;
+ if(mine){mine.data=d;setLevels(lib);toast("Level aktualisiert ✅")}
+ else{const id=Date.now();lib.push({id,owner:true,data:d});setLevels(lib);levelEditId=id;toast("Level gespeichert ✅")}
+ renderLevels();
+}
+function levelEditorDownload(){
+ const d=levelFromForm();
+ downloadText(d.n.replace(/[\\/:*?"<>|]/g,"")+".twlevel",encodeLevel(d));
+}
+function levelEditorCode(){const d=levelFromForm();$("lvlCode").value=encodeLevel(d);$("lvlCode").select()}
+
+// Bibliothek
+function openLevels(){renderLevels();$("levelsCode").classList.add("hidden");$("levelsPanel").classList.remove("hidden")}
+function closeLevels(){$("levelsPanel").classList.add("hidden")}
+function setLevelFilter(f){levelFilter=f;renderLevels()}
+function renderLevels(){
+ const names={cozy:"Gemütlich",normal:"Normal",hard:"Herausfordernd"};
+ const filters=[["all","Alle"],["cozy","Gemütlich"],["normal","Normal"],["hard","Herausfordernd"],["mine","Meine"]];
+ $("levelFilterBtns").innerHTML=filters.map(([k,t])=>`<button onclick="setLevelFilter('${k}')" style="${levelFilter===k?'background:#aee0b2':''}">${t}</button>`).join("");
+ let list=getLevels();
+ if(levelFilter==="mine")list=list.filter(e=>e.owner);
+ else if(levelFilter!=="all")list=list.filter(e=>e.data.d===levelFilter);
+ $("levelList").innerHTML=list.length?list.map(e=>{
+  const d=e.data;
+  return `<div class="trophy"><div class="ico">${e.owner?"🛠️":"🗺️"}</div><div class="info"><b>${esc(d.n)}</b><br><small>${names[d.d]||""} · ${d.l} Leben · ${d.g} Gold${e.owner?" · von dir":""}</small></div><div class="slotbtns"><button onclick="playLibraryLevel(${e.id})">Spielen</button>${e.owner?`<button onclick="openLevelEditor(${e.id})">Bearbeiten</button>`:""}<button onclick="showLevelCode(${e.id})">Code</button><button onclick="downloadLevel(${e.id})">Datei</button><button onclick="removeLevel(${e.id})">Entfernen</button></div></div>`;
+ }).join(""):'<p class="small">Hier ist noch nichts. Erstelle ein Level oder füge einen Code bzw. eine Datei hinzu.</p>';
+}
+function playLibraryLevel(id){const e=getLevels().find(x=>x.id===id);if(!e)return;closeLevels();startLevel(e.data)}
+function showLevelCode(id){const e=getLevels().find(x=>x.id===id);if(!e)return;const t=$("levelsCode");t.value=encodeLevel(e.data);t.classList.remove("hidden");t.select()}
+function downloadLevel(id){const e=getLevels().find(x=>x.id===id);if(!e)return;downloadText(e.data.n.replace(/[\\/:*?"<>|]/g,"")+".twlevel",encodeLevel(e.data))}
+function removeLevel(id){
+ showConfirm("Entfernen?","Dieses Level wird aus deiner Liste gelöscht.","Entfernen",()=>{setLevels(getLevels().filter(x=>x.id!==id));renderLevels()});
+}
+function addImportedLevel(d){const lib=getLevels();lib.push({id:Date.now(),owner:false,data:d});setLevels(lib)}
+function importLevelCode(){
+ try{addImportedLevel(parseLevelCode($("levelsImport").value));$("levelsImport").value="";renderLevels();toast("Level hinzugefügt 🎉")}
+ catch(e){toast(e.message)}
+}
+function importLevelFile(input){
+ const f=input.files&&input.files[0];input.value="";if(!f)return;
+ const rd=new FileReader();
+ rd.onload=()=>{try{addImportedLevel(parseLevelCode(rd.result));renderLevels();toast("Level aus Datei hinzugefügt 🎉")}catch(e){toast(e.message)}};
+ rd.readAsText(f);
+}
+
+// Designs als Datei
+function downloadDesign(id){const d=getDesigns().find(x=>x.id===id);if(!d)return;downloadText(d.name.replace(/[\\/:*?"<>|]/g,"")+".twdesign",encodeDesign(d))}
+function importDesignFile(input){
+ const f=input.files&&input.files[0];input.value="";if(!f)return;
+ const rd=new FileReader();
+ rd.onload=()=>{try{const d=decodeDesign(rd.result);const lib=getDesigns();lib.push({id:Date.now(),name:d.name,tiles:d.tiles});setDesigns(lib);renderDesigns();toast("Design aus Datei hinzugefügt 🎉")}catch(e){toast("Diese Datei ist kein gültiges Design.")}};
+ rd.readAsText(f);
+}
+
+// Dev-Knöpfe und Start
+refreshDevButtons();
+applyFieldScale();
+</script>
+
+<script>
+// Zweisprachige Oberfläche (Deutsch / Englisch). Die Auswahl wird lokal gespeichert.
+(function(){
+ const translations={
+ 'Turmwächter in den Wolken':'Guardians of the Clouds',
+ 'Ein kleines Inselreich hoch über den Wolken. Baue ein Dorf, beschütze die Burg und halte die Wolkenwesen auf!':'A tiny island kingdom high above the clouds. Build a village, protect the castle, and hold back the cloud creatures!',
+ 'Spielen':'Play','Schwierigkeit':'Difficulty','Highscores':'High Scores','Einstellungen':'Settings','🏆 Trophäen':'🏆 Trophies','💾 Spielstände':'💾 Save Slots','🧪 Sandbox':'🧪 Sandbox','🎨 Designer':'🎨 Designer','🖼️ Designs':'🖼️ Designs','🎮 Minispiele':'🎮 Mini-games','🛠️ Level-Editor':'🛠️ Level Editor','🗺️ Levels':'🗺️ Levels','Pixel-Abenteuer':'Pixel Adventure','🛠️ Developer Modus':'🛠️ Developer Mode',
+ '🌊 Welle':'🌊 Wave','🌙 Morgen':'🌙 Morning','▶ Nächste Welle':'▶ Next Wave','Ⅱ Pause':'Ⅱ Pause','▶ Weiter':'▶ Resume','🎨 Designer':'🎨 Designer','💾 Speichern':'💾 Save','📂 Laden':'📂 Load','🎁 Cheats':'🎁 Cheats','⌂ Menü':'⌂ Menu','🛡️ Verteidigung':'🛡️ Defense','💣 Kanone · 45 Gold':'💣 Cannon · 45 Gold','Bodenschaden, mittlere Reichweite':'Ground damage, medium range','✨ Magier · 65 Gold':'✨ Mage · 65 Gold','Magie trifft auch Flugeinheiten':'Magic also hits flying units','🍃 Windfalle · 40 Gold':'🍃 Wind Trap · 40 Gold','Verlangsamt Gegner im Umkreis':'Slows nearby enemies','🏮 Laterne · 25 Gold':'🏮 Lantern · 25 Gold','Hält Gegner nachts kurz auf':'Briefly stops enemies at night','🏡 Dorf-Ausbau':'🏡 Village Upgrades','🪓 Holzfäller · 30 Gold, 5 Stein':'🪓 Lumberjack · 30 Gold, 5 Stone','Erzeugt Holz pro Welle':'Produces wood each wave','⛏️ Steinbruch · 35 Gold, 5 Holz':'⛏️ Quarry · 35 Gold, 5 Wood','Erzeugt Stein pro Welle':'Produces stone each wave','🥕 Bauernhof · 30 Gold, 5 Holz':'🥕 Farm · 30 Gold, 5 Wood','Erzeugt Nahrung pro Welle':'Produces food each wave','⛲ Brunnen · 40 Gold, 8 Stein':'⛲ Fountain · 40 Gold, 8 Stone','Glück bringt etwas Extra-Gold':'Happiness provides extra gold','⚒️ Schmiede · 55 Gold, 10 Stein':'⚒️ Smithy · 55 Gold, 10 Stone','Turm-Upgrades werden günstiger':'Tower upgrades become cheaper','🏠 Häuschen · 35 Gold, 8 Holz':'🏠 Cottage · 35 Gold, 8 Wood','Platz für einen Dorfbewohner':'Room for one villager','🔫 Nachtwache · 60 Gold, 10 Stein':'🔫 Night Guard · 60 Gold, 10 Stone','Schießt nachts auf Wolkenwesen':'Shoots cloud creatures at night','Wähle links einen Bau und tippe auf ein freies Feld. Türme können auch direkt angeklickt werden.':'Choose a building on the left and tap an empty tile. You can also tap towers directly.','⬆ Verbessern':'⬆ Upgrade','Verkaufen':'Sell','Start':'Start','Schließen':'Close','Abbrechen':'Cancel','Laden':'Load','Löschen':'Delete','Bearbeiten':'Edit','Spielen':'Play','Datei':'File','Code':'Code','Zurück zum Spiel':'Back to Game','Musik-Lautstärke:':'Music volume:','Effekte:':'Sound effects:','Automatische Tage und Nächte (Monster kommen nur auf Knopfdruck)':'Automatic day and night cycle (monsters appear only when you press the button)','Spielfeldgröße:':'Field size:','Gerät:':'Device:','📱 Handy':'📱 Phone','💻 PC':'💻 PC','📱 iPad / Tablet':'📱 iPad / Tablet','Pixel-Schrift-Skalierung':'Pixel font scaling','Gemütlich':'Relaxed','Normal':'Normal','Herausfordernd':'Challenging','Morgen':'Morning','Tag':'Day','Nacht':'Night','Bewohner':'Villagers','Welle übersprungen':'Wave skipped','Gespeichert':'Saved','Spielstand geladen!':'Game loaded!'
+ };
+ const original=new WeakMap(); let lang=localStorage.getItem('tw-language')||'de';
+ function walk(root){
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+  while((n=walker.nextNode())){
+   if(!original.has(n)) original.set(n,n.nodeValue);
+   const src=original.get(n), trimmed=src.trim();
+   if(!trimmed) continue;
+   const translated=lang==='en'?(translations[trimmed]||trimmed):trimmed;
+   n.nodeValue=src.replace(trimmed,translated);
+  }
+  if(root.nodeType===1){for(const a of ['title','placeholder','aria-label']){if(root.hasAttribute&&root.hasAttribute(a)){const key='data-i18n-original-'+a;if(!root.hasAttribute(key))root.setAttribute(key,root.getAttribute(a));const v=root.getAttribute(key);root.setAttribute(a,lang==='en'?(translations[v]||v):v)}}}
+ }
+ window.setGameLanguage=function(value){lang=value==='en'?'en':'de';localStorage.setItem('tw-language',lang);document.documentElement.lang=lang;walk(document.body);const sel=document.getElementById('languageSelect');if(sel)sel.value=lang;};
+ const observer=new MutationObserver(records=>{for(const r of records){if(r.type==='childList')r.addedNodes.forEach(n=>{if(n.nodeType===1||n.nodeType===3)walk(n)});else if(r.type==='characterData'){const n=r.target;if(!original.has(n))original.set(n,n.nodeValue);const src=original.get(n),t=src.trim();if(t){const out=src.replace(t,lang==='en'?(translations[t]||t):t);if(n.nodeValue!==out)n.nodeValue=out}}}});
+ observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+ document.addEventListener('DOMContentLoaded',()=>window.setGameLanguage(lang));
+ window.addEventListener('load',()=>window.setGameLanguage(lang));
+})();
+</script>
+
+</body>
+</html>
